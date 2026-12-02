@@ -19,6 +19,10 @@ import {
   Clock,
   Sun,
   Moon,
+  Lock,
+  KeyRound,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { AppTheme } from '../types/customer';
@@ -41,6 +45,8 @@ interface SettingsViewProps {
     newTheme?: AppTheme
   ) => Promise<void>;
   onOpenSqlModal: () => void;
+  isPasswordRecovery?: boolean;
+  onPasswordRecoveryComplete?: () => void;
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
@@ -50,10 +56,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   uiStyle = 'klasik',
   theme = 'light',
   onChangeTheme,
-  showLeadsMenu = true,
-  showFollowUpMenu = true,
+  showLeadsMenu = false,
+  showFollowUpMenu = false,
   onSaveSettings,
   onOpenSqlModal,
+  isPasswordRecovery = false,
+  onPasswordRecoveryComplete,
 }) => {
   const [fullName, setFullName] = useState(currentName);
   const [targetSa, setTargetSa] = useState<number>(monthlyTargetSa);
@@ -64,6 +72,23 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Password Change (Standard) & Create New Password (Recovery Only) States
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmNewPassword, setShowConfirmNewPassword] = useState(false);
+
+  const [recoveryNewPassword, setRecoveryNewPassword] = useState('');
+  const [recoveryConfirmPassword, setRecoveryConfirmPassword] = useState('');
+  const [showRecoveryNewPassword, setShowRecoveryNewPassword] = useState(false);
+  const [showRecoveryConfirmPassword, setShowRecoveryConfirmPassword] = useState(false);
+
+  const [isPasswordLoading, setIsPasswordLoading] = useState(false);
+  const [passwordSuccessMsg, setPasswordSuccessMsg] = useState<string | null>(null);
+  const [passwordErrorMsg, setPasswordErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     setFullName(currentName);
@@ -125,6 +150,129 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     }
   };
 
+  // Standard Change Password Handler (Requires Previous Password)
+  const handleChangePasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPasswordSuccessMsg(null);
+    setPasswordErrorMsg(null);
+
+    if (!user?.email) {
+      setPasswordErrorMsg('Sesi akun tidak ditemukan. Silakan login ulang.');
+      return;
+    }
+
+    if (!currentPassword || !newPassword || !confirmNewPassword) {
+      setPasswordErrorMsg('Harap lengkapi semua kolom password.');
+      return;
+    }
+
+    if (newPassword.length < 6) {
+      setPasswordErrorMsg('Password baru minimal 6 karakter.');
+      return;
+    }
+
+    if (newPassword !== confirmNewPassword) {
+      setPasswordErrorMsg('Konfirmasi password baru tidak cocok.');
+      return;
+    }
+
+    if (newPassword === currentPassword) {
+      setPasswordErrorMsg('Password baru tidak boleh sama dengan password sebelumnya.');
+      return;
+    }
+
+    setIsPasswordLoading(true);
+    try {
+      // Verify previous password stored in database via Supabase Auth
+      const { error: verifyError } = await supabase.auth.signInWithPassword({
+        email: user.email,
+        password: currentPassword,
+      });
+
+      if (verifyError) {
+        setPasswordErrorMsg('Password sebelumnya tidak sesuai. Silakan periksa kembali.');
+        return;
+      }
+
+      // Update to new password in database
+      const { error: updateError } = await supabase.auth.updateUser({
+        password: newPassword,
+        data: {
+          password_updated_at: new Date().toISOString(),
+        },
+      });
+
+      if (updateError) {
+        setPasswordErrorMsg(updateError.message || 'Gagal mengganti password.');
+        return;
+      }
+
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmNewPassword('');
+      setShowCurrentPassword(false);
+      setShowNewPassword(false);
+      setShowConfirmNewPassword(false);
+      setPasswordSuccessMsg('Password berhasil diubah dan tersimpan di database!');
+      setTimeout(() => setPasswordSuccessMsg(null), 5000);
+    } catch (err: any) {
+      setPasswordErrorMsg(err?.message || 'Gagal mengganti password.');
+    } finally {
+      setIsPasswordLoading(false);
+    }
+  };
+
+  // Recovery Mode Create New Password Handler (Only shown for Forgot Password reset flow)
+  const handleRecoveryPasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPasswordSuccessMsg(null);
+    setPasswordErrorMsg(null);
+
+    if (!recoveryNewPassword || !recoveryConfirmPassword) {
+      setPasswordErrorMsg('Harap isi password baru dan konfirmasi password baru.');
+      return;
+    }
+
+    if (recoveryNewPassword.length < 6) {
+      setPasswordErrorMsg('Password baru minimal 6 karakter.');
+      return;
+    }
+
+    if (recoveryNewPassword !== recoveryConfirmPassword) {
+      setPasswordErrorMsg('Konfirmasi password baru tidak cocok.');
+      return;
+    }
+
+    setIsPasswordLoading(true);
+    try {
+      const { error: updateError } = await supabase.auth.updateUser({
+        password: recoveryNewPassword,
+        data: {
+          password_updated_at: new Date().toISOString(),
+        },
+      });
+
+      if (updateError) {
+        setPasswordErrorMsg(updateError.message || 'Gagal membuat password baru.');
+        return;
+      }
+
+      setRecoveryNewPassword('');
+      setRecoveryConfirmPassword('');
+      setShowRecoveryNewPassword(false);
+      setShowRecoveryConfirmPassword(false);
+      if (onPasswordRecoveryComplete) {
+        onPasswordRecoveryComplete();
+      }
+      setPasswordSuccessMsg('Password baru berhasil dibuat dan tersimpan di database!');
+      setTimeout(() => setPasswordSuccessMsg(null), 6000);
+    } catch (err: any) {
+      setPasswordErrorMsg(err?.message || 'Gagal membuat password baru.');
+    } finally {
+      setIsPasswordLoading(false);
+    }
+  };
+
   return (
     <div className="space-y-6 max-w-4xl mx-auto p-2 sm:p-4 animate-in fade-in duration-300">
       {/* View Header */}
@@ -157,6 +305,107 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           )}
         </div>
       </div>
+
+      {/* SPECIAL RECOVERY SECTION: BUAT PASSWORD BARU (ONLY FOR FORGOT PASSWORD FLOW) */}
+      {user && isPasswordRecovery && (
+        <form
+          onSubmit={handleRecoveryPasswordSubmit}
+          className="p-5 bg-white dark:bg-[#0F172A] border-2 border-amber-400 dark:border-amber-600 space-y-4 shadow-md animate-in slide-in-from-top-2 duration-300"
+        >
+          <div className="flex items-center gap-2.5 pb-3 border-b-2 border-amber-100 dark:border-amber-900/60">
+            <div className="p-2 bg-amber-500 text-white border border-amber-600">
+              <KeyRound className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wide">
+                Buat Password Baru
+              </h2>
+              <p className="text-[11px] text-amber-700 dark:text-amber-300 font-semibold mt-0.5">
+                Anda masuk melalui tautan Lupa Password. Silakan buat password baru untuk akun Anda.
+              </p>
+            </div>
+          </div>
+
+          {passwordErrorMsg && (
+            <div className="p-3.5 bg-rose-50 dark:bg-rose-950/50 border-2 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200 flex items-center gap-2.5 font-bold text-xs">
+              <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+              <span>{passwordErrorMsg}</span>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase">
+                Password Baru (Min. 6 Karakter)
+              </label>
+              <div className="relative">
+                <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                <input
+                  type={showRecoveryNewPassword ? 'text' : 'password'}
+                  required
+                  value={recoveryNewPassword}
+                  onChange={(e) => setRecoveryNewPassword(e.target.value)}
+                  placeholder="Masukkan password baru..."
+                  className="w-full pl-9 pr-10 py-2 bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-bold focus:outline-hidden focus:border-amber-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowRecoveryNewPassword(!showRecoveryNewPassword)}
+                  className="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 bg-transparent cursor-pointer"
+                  title={showRecoveryNewPassword ? 'Sembunyikan Password' : 'Tampilkan Password'}
+                >
+                  {showRecoveryNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase">
+                Konfirmasi Password Baru
+              </label>
+              <div className="relative">
+                <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                <input
+                  type={showRecoveryConfirmPassword ? 'text' : 'password'}
+                  required
+                  value={recoveryConfirmPassword}
+                  onChange={(e) => setRecoveryConfirmPassword(e.target.value)}
+                  placeholder="Ulangi password baru..."
+                  className="w-full pl-9 pr-10 py-2 bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-bold focus:outline-hidden focus:border-amber-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowRecoveryConfirmPassword(!showRecoveryConfirmPassword)}
+                  className="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 bg-transparent cursor-pointer"
+                  title={showRecoveryConfirmPassword ? 'Sembunyikan Password' : 'Tampilkan Password'}
+                >
+                  {showRecoveryConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex justify-end pt-1">
+            <button
+              type="submit"
+              disabled={isPasswordLoading}
+              className="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white font-black text-xs uppercase border-2 border-amber-700 flex items-center gap-2 transition-all cursor-pointer"
+            >
+              {isPasswordLoading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Menyimpan Password...</span>
+                </>
+              ) : (
+                <>
+                  <KeyRound className="w-4 h-4" />
+                  <span>Buat Password Baru</span>
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Status Messages */}
@@ -525,6 +774,140 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </button>
         </div>
       </form>
+
+      {/* SECTION 5: KEAMANAN & GANTI PASSWORD (NORMAL LOGGED IN USER, HIDDEN IN GUEST OR RECOVERY MODE) */}
+      {user && !isPasswordRecovery && (
+        <form
+          onSubmit={handleChangePasswordSubmit}
+          className="p-5 bg-white dark:bg-[#0F172A] border-2 border-slate-200 dark:border-slate-800 space-y-4"
+        >
+          <div className="flex items-center gap-2.5 pb-3 border-b-2 border-slate-100 dark:border-slate-800">
+            <ShieldCheck className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <div>
+              <h2 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wide">
+                Ganti Password
+              </h2>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+                Masukkan password sebelumnya untuk verifikasi sebelum menyimpan password baru ke database.
+              </p>
+            </div>
+          </div>
+
+          {passwordSuccessMsg && (
+            <div className="p-3.5 bg-emerald-50 dark:bg-emerald-950/50 border-2 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 flex items-center gap-2.5 font-bold text-xs uppercase animate-in slide-in-from-top-2 duration-200">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span>{passwordSuccessMsg}</span>
+            </div>
+          )}
+
+          {passwordErrorMsg && (
+            <div className="p-3.5 bg-rose-50 dark:bg-rose-950/50 border-2 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200 flex items-center gap-2.5 font-bold text-xs animate-in slide-in-from-top-2 duration-200">
+              <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+              <span>{passwordErrorMsg}</span>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            {/* Password Sebelumnya */}
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase">
+                Password Sebelumnya
+              </label>
+              <div className="relative">
+                <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                <input
+                  type={showCurrentPassword ? 'text' : 'password'}
+                  required
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full pl-9 pr-10 py-2 bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-bold focus:outline-hidden focus:border-blue-600"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                  className="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 bg-transparent cursor-pointer"
+                  title={showCurrentPassword ? 'Sembunyikan Password' : 'Tampilkan Password'}
+                >
+                  {showCurrentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            {/* Password Baru */}
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase">
+                Password Baru (Min. 6)
+              </label>
+              <div className="relative">
+                <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                <input
+                  type={showNewPassword ? 'text' : 'password'}
+                  required
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full pl-9 pr-10 py-2 bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-bold focus:outline-hidden focus:border-blue-600"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowNewPassword(!showNewPassword)}
+                  className="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 bg-transparent cursor-pointer"
+                  title={showNewPassword ? 'Sembunyikan Password' : 'Tampilkan Password'}
+                >
+                  {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            {/* Konfirmasi Password Baru */}
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase">
+                Konfirmasi Password Baru
+              </label>
+              <div className="relative">
+                <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                <input
+                  type={showConfirmNewPassword ? 'text' : 'password'}
+                  required
+                  value={confirmNewPassword}
+                  onChange={(e) => setConfirmNewPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full pl-9 pr-10 py-2 bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-bold focus:outline-hidden focus:border-blue-600"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmNewPassword(!showConfirmNewPassword)}
+                  className="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 bg-transparent cursor-pointer"
+                  title={showConfirmNewPassword ? 'Sembunyikan Password' : 'Tampilkan Password'}
+                >
+                  {showConfirmNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex justify-end pt-2">
+            <button
+              type="submit"
+              disabled={isPasswordLoading}
+              className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-black text-xs uppercase border-2 border-blue-700 flex items-center gap-2 shadow-xs transition-all cursor-pointer"
+            >
+              {isPasswordLoading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Memperbarui Password...</span>
+                </>
+              ) : (
+                <>
+                  <Lock className="w-4 h-4" />
+                  <span>Ganti Password</span>
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+      )}
     </div>
   );
 };

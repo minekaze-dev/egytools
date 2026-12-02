@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Customer, CustomerWithCalculations, BillingPeriod, CustomerStatus, AppTheme } from './types/customer';
 import { calculateAllCustomerMetrics } from './helpers/commissionCalculator';
 import { getCurrentTier } from './helpers/tierCalculator';
@@ -29,7 +29,7 @@ import { INITIAL_LEADS, INITIAL_FOLLOW_UPS } from './data/initialCrmData';
 import { getPackageById, MASTER_PACKAGES } from './data/packages';
 import { parseTanggalPasang } from './helpers/dateFormatter';
 import { AlertTriangle } from 'lucide-react';
-import { supabase } from './lib/supabase';
+import { supabase, initialUrlHasRecovery } from './lib/supabase';
 
 export default function App() {
   // 0. Navigation & Auth State
@@ -38,6 +38,10 @@ export default function App() {
   const [isLandingPage, setIsLandingPage] = useState<boolean>(true);
   const [user, setUser] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState<boolean>(() => {
+    return initialUrlHasRecovery || sessionStorage.getItem('isp_crm_password_recovery') === 'true';
+  });
+  const loadedUserIdRef = useRef<string | null | undefined>(undefined);
 
   // Modals for Auth & SQL
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -78,12 +82,12 @@ export default function App() {
 
   const [showLeadsMenu, setShowLeadsMenu] = useState<boolean>(() => {
     const saved = localStorage.getItem('isp_crm_show_leads_menu');
-    return saved !== null ? saved === 'true' : true;
+    return saved !== null ? saved === 'true' : false;
   });
 
   const [showFollowUpMenu, setShowFollowUpMenu] = useState<boolean>(() => {
     const saved = localStorage.getItem('isp_crm_show_followup_menu');
-    return saved !== null ? saved === 'true' : true;
+    return saved !== null ? saved === 'true' : false;
   });
 
   useEffect(() => {
@@ -277,6 +281,40 @@ export default function App() {
           } catch (pe) {
             console.error('Error fetching user profile:', pe);
           }
+
+          // Module visibility preferences: Default to false (inactive) after first time login
+          const savedUserLeads = localStorage.getItem(`isp_crm_show_leads_menu_${currentUser.id}`);
+          const savedUserFollowUp = localStorage.getItem(`isp_crm_show_followup_menu_${currentUser.id}`);
+
+          let userLeadsPref = false;
+          let userFollowUpPref = false;
+
+          if (savedUserLeads !== null) {
+            userLeadsPref = savedUserLeads === 'true';
+          } else if (currentUser.user_metadata?.show_leads_menu !== undefined) {
+            userLeadsPref = currentUser.user_metadata.show_leads_menu === true;
+          } else {
+            // First time login default is false (non aktif)
+            userLeadsPref = false;
+            localStorage.setItem(`isp_crm_show_leads_menu_${currentUser.id}`, 'false');
+          }
+
+          if (savedUserFollowUp !== null) {
+            userFollowUpPref = savedUserFollowUp === 'true';
+          } else if (currentUser.user_metadata?.show_followup_menu !== undefined) {
+            userFollowUpPref = currentUser.user_metadata.show_followup_menu === true;
+          } else {
+            // First time login default is false (non aktif)
+            userFollowUpPref = false;
+            localStorage.setItem(`isp_crm_show_followup_menu_${currentUser.id}`, 'false');
+          }
+
+          if (isMounted) {
+            setShowLeadsMenu(userLeadsPref);
+            setShowFollowUpMenu(userFollowUpPref);
+            localStorage.setItem('isp_crm_show_leads_menu', userLeadsPref.toString());
+            localStorage.setItem('isp_crm_show_followup_menu', userFollowUpPref.toString());
+          }
         } catch (e) {
           console.error('Error fetching Supabase data:', e);
         }
@@ -299,17 +337,55 @@ export default function App() {
     // Initial session check
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (isMounted) {
-        setUser(session?.user || null);
-        loadDataForUser(session?.user || null);
+        const sessionUser = session?.user || null;
+        const sessionUserId = sessionUser?.id || null;
+        setUser(sessionUser);
+
+        if (sessionUser && (initialUrlHasRecovery || sessionStorage.getItem('isp_crm_password_recovery') === 'true')) {
+          setIsPasswordRecovery(true);
+          sessionStorage.setItem('isp_crm_password_recovery', 'true');
+          setIsLandingPage(false);
+          setActiveTab('settings');
+          if (window.location.hash.includes('type=recovery') || window.location.search.includes('type=recovery')) {
+            window.history.replaceState(null, '', window.location.pathname);
+          }
+        } else if (!sessionUser) {
+          setIsPasswordRecovery(false);
+          sessionStorage.removeItem('isp_crm_password_recovery');
+        }
+
+        if (loadedUserIdRef.current !== sessionUserId) {
+          loadedUserIdRef.current = sessionUserId;
+          loadDataForUser(sessionUser);
+        }
       }
     });
 
     // Subscribe to auth state changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (isMounted) {
         const newUser = session?.user || null;
+        const newUserId = newUser?.id || null;
+
+        if (event === 'PASSWORD_RECOVERY') {
+          setIsPasswordRecovery(true);
+          sessionStorage.setItem('isp_crm_password_recovery', 'true');
+          setIsLandingPage(false);
+          setActiveTab('settings');
+          if (window.location.hash.includes('type=recovery') || window.location.search.includes('type=recovery')) {
+            window.history.replaceState(null, '', window.location.pathname);
+          }
+        } else if (!newUser) {
+          setIsPasswordRecovery(false);
+          sessionStorage.removeItem('isp_crm_password_recovery');
+        }
+
         setUser(newUser);
-        loadDataForUser(newUser);
+
+        if (loadedUserIdRef.current !== newUserId) {
+          loadedUserIdRef.current = newUserId;
+          loadDataForUser(newUser);
+        }
       }
     });
 
@@ -322,10 +398,15 @@ export default function App() {
   // Logout Handler & Strict Session Invalidation
   const handleLogout = async () => {
     await supabase.auth.signOut();
+    loadedUserIdRef.current = null;
     setUser(null);
     setCustomers([]);
     setLeads([]);
     setFollowUps([]);
+    setShowLeadsMenu(false);
+    setShowFollowUpMenu(false);
+    setIsPasswordRecovery(false);
+    sessionStorage.removeItem('isp_crm_password_recovery');
     localStorage.removeItem('isp_crm_customers');
     localStorage.removeItem('isp_crm_leads');
     localStorage.removeItem('isp_crm_followups');
@@ -339,8 +420,13 @@ export default function App() {
     const checkSessionAndClear = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
+        loadedUserIdRef.current = null;
         setUser(null);
         setCustomers([]);
+        setShowLeadsMenu(false);
+        setShowFollowUpMenu(false);
+        setIsPasswordRecovery(false);
+        sessionStorage.removeItem('isp_crm_password_recovery');
         localStorage.removeItem('isp_crm_customers');
         setIsLandingPage(true);
       }
@@ -592,17 +678,27 @@ export default function App() {
     if (newShowLeads !== undefined) {
       setShowLeadsMenu(newShowLeads);
       localStorage.setItem('isp_crm_show_leads_menu', newShowLeads.toString());
+      if (user) {
+        localStorage.setItem(`isp_crm_show_leads_menu_${user.id}`, newShowLeads.toString());
+      }
     }
 
     if (newShowFollowUp !== undefined) {
       setShowFollowUpMenu(newShowFollowUp);
       localStorage.setItem('isp_crm_show_followup_menu', newShowFollowUp.toString());
+      if (user) {
+        localStorage.setItem(`isp_crm_show_followup_menu_${user.id}`, newShowFollowUp.toString());
+      }
     }
 
     if (user) {
       // Update Supabase Auth user metadata
       const { data, error } = await supabase.auth.updateUser({
-        data: { full_name: newName },
+        data: { 
+          full_name: newName,
+          show_leads_menu: newShowLeads,
+          show_followup_menu: newShowFollowUp,
+        },
       });
       if (error) {
         console.error('Error updating auth metadata:', error);
@@ -1265,7 +1361,11 @@ export default function App() {
         <AuthModal
           isOpen={isAuthModalOpen}
           onClose={() => setIsAuthModalOpen(false)}
-          onSuccess={() => setIsLandingPage(false)}
+          onSuccess={() => {
+            setIsPasswordRecovery(false);
+            sessionStorage.removeItem('isp_crm_password_recovery');
+            setIsLandingPage(false);
+          }}
         />
         <SupabaseSqlModal
           isOpen={isSqlModalOpen}
@@ -1452,6 +1552,11 @@ export default function App() {
                     showFollowUpMenu={showFollowUpMenu}
                     onSaveSettings={handleSaveSettings}
                     onOpenSqlModal={() => setIsSqlModalOpen(true)}
+                    isPasswordRecovery={isPasswordRecovery}
+                    onPasswordRecoveryComplete={() => {
+                      setIsPasswordRecovery(false);
+                      sessionStorage.removeItem('isp_crm_password_recovery');
+                    }}
                   />
                 </div>
               )}
@@ -1490,6 +1595,10 @@ export default function App() {
       <AuthModal
         isOpen={isAuthModalOpen}
         onClose={() => setIsAuthModalOpen(false)}
+        onSuccess={() => {
+          setIsPasswordRecovery(false);
+          sessionStorage.removeItem('isp_crm_password_recovery');
+        }}
       />
 
       <SupabaseSqlModal

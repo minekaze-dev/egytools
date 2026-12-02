@@ -46,12 +46,30 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     resetMessages();
   };
 
+  const formatAuthError = (message?: string, fallback?: string): string => {
+    const msg = (message || '').toLowerCase();
+    if (msg.includes('invalid login credentials')) {
+      return 'Email atau kata sandi salah. Pastikan akun sudah terdaftar dan kata sandi benar.';
+    }
+    if (msg.includes('email not confirmed')) {
+      return 'Email belum diverifikasi. Silakan cek kotak masuk atau folder spam email Anda.';
+    }
+    if (msg.includes('user already registered')) {
+      return 'Email ini sudah terdaftar. Silakan masuk melalui tab Login atau gunakan Lupa Password.';
+    }
+    if (msg.includes('rate limit') || msg.includes('security purposes') || msg.includes('too many requests')) {
+      return 'Terlalu banyak percobaan dalam waktu singkat. Silakan tunggu sebentar lalu coba lagi.';
+    }
+    return message || fallback || 'Terjadi kesalahan. Silakan coba lagi.';
+  };
+
   // Submit Login
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     resetMessages();
 
-    if (!email || !password) {
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !password) {
       setErrorMsg('Harap isi email dan kata sandi.');
       return;
     }
@@ -59,15 +77,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setIsLoading(true);
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
-        email,
+        email: cleanEmail,
         password,
       });
 
       if (error) {
-        throw error;
+        setErrorMsg(formatAuthError(error.message, 'Gagal login. Periksa kembali email dan kata sandi Anda.'));
+        return;
       }
 
       if (data.user) {
+        sessionStorage.removeItem('isp_crm_password_recovery');
         setSuccessMsg('Login berhasil!');
         setTimeout(() => {
           onClose();
@@ -75,8 +95,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         }, 800);
       }
     } catch (err: any) {
-      console.error('Login error:', err);
-      setErrorMsg(err.message || 'Gagal login. Periksa kembali email dan kata sandi Anda.');
+      setErrorMsg(formatAuthError(err?.message, 'Gagal login. Periksa kembali email dan kata sandi Anda.'));
     } finally {
       setIsLoading(false);
     }
@@ -87,7 +106,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     e.preventDefault();
     resetMessages();
 
-    if (!email || !password) {
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !password) {
       setErrorMsg('Harap lengkapi semua kolom pendaftaran.');
       return;
     }
@@ -104,21 +124,36 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
     setIsLoading(true);
     try {
+      const resolvedName = fullName.trim() || cleanEmail.split('@')[0];
       const { data, error } = await supabase.auth.signUp({
-        email,
+        email: cleanEmail,
         password,
         options: {
           data: {
-            full_name: fullName || email.split('@')[0],
+            full_name: resolvedName,
+            password_updated_at: new Date().toISOString(),
           },
         },
       });
 
       if (error) {
-        throw error;
+        setErrorMsg(formatAuthError(error.message, 'Gagal mendaftar. Email mungkin sudah terdaftar.'));
+        return;
       }
 
-      if (data.session) {
+      if (data.session && data.user) {
+        sessionStorage.removeItem('isp_crm_password_recovery');
+        // Initialize profile record in database
+        try {
+          await supabase.from('profiles').upsert({
+            id: data.user.id,
+            full_name: resolvedName,
+            updated_at: new Date().toISOString(),
+          });
+        } catch {
+          // Ignore profile init failure if schema not yet initialized
+        }
+
         setSuccessMsg('Akun berhasil dibuat & Anda telah masuk!');
         setTimeout(() => {
           onClose();
@@ -128,8 +163,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         setSuccessMsg('Pendaftaran berhasil! Silakan periksa email Anda untuk verifikasi atau gunakan akun Anda.');
       }
     } catch (err: any) {
-      console.error('Register error:', err);
-      setErrorMsg(err.message || 'Gagal mendaftar. Email mungkin sudah terdaftar.');
+      setErrorMsg(formatAuthError(err?.message, 'Gagal mendaftar. Email mungkin sudah terdaftar.'));
     } finally {
       setIsLoading(false);
     }
@@ -140,25 +174,26 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     e.preventDefault();
     resetMessages();
 
-    if (!email) {
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
       setErrorMsg('Harap masukkan alamat email Anda.');
       return;
     }
 
     setIsLoading(true);
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
         redirectTo: window.location.origin,
       });
 
       if (error) {
-        throw error;
+        setErrorMsg(formatAuthError(error.message, 'Gagal mengirim email reset password.'));
+        return;
       }
 
       setSuccessMsg('Link instruksi reset password telah dikirimkan ke email Anda!');
     } catch (err: any) {
-      console.error('Reset password error:', err);
-      setErrorMsg(err.message || 'Gagal mengirim email reset password.');
+      setErrorMsg(formatAuthError(err?.message, 'Gagal mengirim email reset password.'));
     } finally {
       setIsLoading(false);
     }

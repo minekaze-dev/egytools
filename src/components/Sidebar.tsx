@@ -37,8 +37,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onToggleOpen,
   stats,
   onOpenLanding,
-  showLeadsMenu = true,
-  showFollowUpMenu = true,
+  showLeadsMenu = false,
+  showFollowUpMenu = false,
 }) => {
   const isRevenueActive = activeTab === 'revenue' || activeTab === 'revenue_analytics' || activeTab === 'revenue_table';
   const [isRevenueExpanded, setIsRevenueExpanded] = React.useState<boolean>(true);
