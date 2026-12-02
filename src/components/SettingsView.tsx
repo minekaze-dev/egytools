@@ -333,7 +333,30 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase">
+                Password Sebelumnya
+              </label>
+              <div className="relative">
+                <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-emerald-500 pointer-events-none" />
+                <input
+                  type="password"
+                  value="••••••••••••"
+                  readOnly
+                  disabled
+                  aria-label="Password sebelumnya terverifikasi otomatis"
+                  className="w-full pl-9 pr-24 py-2 bg-emerald-50/70 dark:bg-emerald-950/30 border-2 border-emerald-300 dark:border-emerald-800 text-slate-700 dark:text-slate-200 font-bold cursor-not-allowed opacity-90"
+                />
+                <span className="absolute right-2 top-1/2 -translate-y-1/2 px-1.5 py-0.5 bg-emerald-600 text-white text-[9px] font-black uppercase tracking-wide pointer-events-none">
+                  Otomatis
+                </span>
+              </div>
+              <p className="text-[10px] text-emerald-600 dark:text-emerald-400 mt-1 font-semibold">
+                Terverifikasi via link reset (tidak perlu input ulang).
+              </p>
+            </div>
+
             <div>
               <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase">
                 Password Baru (Min. 6 Karakter)

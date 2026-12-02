@@ -191,6 +191,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         return;
       }
 
+      sessionStorage.removeItem('isp_crm_recovery_completed_ts');
       setSuccessMsg('Link instruksi reset password telah dikirimkan ke email Anda!');
     } catch (err: any) {
       setErrorMsg(formatAuthError(err?.message, 'Gagal mengirim email reset password.'));

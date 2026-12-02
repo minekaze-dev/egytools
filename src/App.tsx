@@ -29,7 +29,7 @@ import { INITIAL_LEADS, INITIAL_FOLLOW_UPS } from './data/initialCrmData';
 import { getPackageById, MASTER_PACKAGES } from './data/packages';
 import { parseTanggalPasang } from './helpers/dateFormatter';
 import { AlertTriangle } from 'lucide-react';
-import { supabase, initialUrlHasRecovery } from './lib/supabase';
+import { supabase, initialUrlHasRecovery, getRecoveryMethodTimestamp } from './lib/supabase';
 
 export default function App() {
   // 0. Navigation & Auth State
@@ -42,6 +42,7 @@ export default function App() {
     return initialUrlHasRecovery || sessionStorage.getItem('isp_crm_password_recovery') === 'true';
   });
   const loadedUserIdRef = useRef<string | null | undefined>(undefined);
+  const activeRecoveryTsRef = useRef<string | null>(null);
 
   // Modals for Auth & SQL
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -334,6 +335,11 @@ export default function App() {
       if (isMounted) setIsLoading(false);
     };
 
+    const hasPendingAuthExchange = () =>
+      initialUrlHasRecovery ||
+      window.location.hash.includes('access_token=') ||
+      new URLSearchParams(window.location.search).has('code');
+
     // Initial session check
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (isMounted) {
@@ -341,7 +347,16 @@ export default function App() {
         const sessionUserId = sessionUser?.id || null;
         setUser(sessionUser);
 
-        if (sessionUser && (initialUrlHasRecovery || sessionStorage.getItem('isp_crm_password_recovery') === 'true')) {
+        const recoveryTs = getRecoveryMethodTimestamp(session?.access_token);
+        const completedTs = sessionStorage.getItem('isp_crm_recovery_completed_ts');
+        const isAmrRecovery = Boolean(recoveryTs && recoveryTs !== completedTs);
+        const isStoredRecovery = sessionStorage.getItem('isp_crm_password_recovery') === 'true';
+
+        if (recoveryTs) {
+          activeRecoveryTsRef.current = recoveryTs;
+        }
+
+        if (sessionUser && (initialUrlHasRecovery || isAmrRecovery || isStoredRecovery)) {
           setIsPasswordRecovery(true);
           sessionStorage.setItem('isp_crm_password_recovery', 'true');
           setIsLandingPage(false);
@@ -349,7 +364,7 @@ export default function App() {
           if (window.location.hash.includes('type=recovery') || window.location.search.includes('type=recovery')) {
             window.history.replaceState(null, '', window.location.pathname);
           }
-        } else if (!sessionUser) {
+        } else if (!sessionUser && !hasPendingAuthExchange()) {
           setIsPasswordRecovery(false);
           sessionStorage.removeItem('isp_crm_password_recovery');
         }
@@ -366,8 +381,15 @@ export default function App() {
       if (isMounted) {
         const newUser = session?.user || null;
         const newUserId = newUser?.id || null;
+        const recoveryTs = getRecoveryMethodTimestamp(session?.access_token);
+        const completedTs = sessionStorage.getItem('isp_crm_recovery_completed_ts');
+
+        if (recoveryTs) {
+          activeRecoveryTsRef.current = recoveryTs;
+        }
 
         if (event === 'PASSWORD_RECOVERY') {
+          sessionStorage.removeItem('isp_crm_recovery_completed_ts');
           setIsPasswordRecovery(true);
           sessionStorage.setItem('isp_crm_password_recovery', 'true');
           setIsLandingPage(false);
@@ -375,7 +397,12 @@ export default function App() {
           if (window.location.hash.includes('type=recovery') || window.location.search.includes('type=recovery')) {
             window.history.replaceState(null, '', window.location.pathname);
           }
-        } else if (!newUser) {
+        } else if (newUser && recoveryTs && recoveryTs !== completedTs) {
+          setIsPasswordRecovery(true);
+          sessionStorage.setItem('isp_crm_password_recovery', 'true');
+          setIsLandingPage(false);
+          setActiveTab('settings');
+        } else if (!newUser && !hasPendingAuthExchange()) {
           setIsPasswordRecovery(false);
           sessionStorage.removeItem('isp_crm_password_recovery');
         }
@@ -1554,6 +1581,10 @@ export default function App() {
                     onOpenSqlModal={() => setIsSqlModalOpen(true)}
                     isPasswordRecovery={isPasswordRecovery}
                     onPasswordRecoveryComplete={() => {
+                      sessionStorage.setItem(
+                        'isp_crm_recovery_completed_ts',
+                        activeRecoveryTsRef.current || 'recovery'
+                      );
                       setIsPasswordRecovery(false);
                       sessionStorage.removeItem('isp_crm_password_recovery');
                     }}
