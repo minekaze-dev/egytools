@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Customer, CustomerWithCalculations, BillingPeriod, CustomerStatus, AppTheme } from './types/customer';
 import { calculateAllCustomerMetrics } from './helpers/commissionCalculator';
 import { getCurrentTier } from './helpers/tierCalculator';
@@ -8,7 +8,6 @@ import { Sidebar, ActiveTab } from './components/Sidebar';
 import { StatsCard } from './components/StatsCard';
 import { TierCard } from './components/TierCard';
 import { RevenueChart } from './components/RevenueChart';
-import { TierRulesCard } from './components/TierRulesCard';
 import { RevenueTable } from './components/RevenueTable';
 import { CustomerFormModal } from './components/CustomerFormModal';
 import { CustomerDetailModal } from './components/CustomerDetailModal';
@@ -22,13 +21,18 @@ import { SettingsView } from './components/SettingsView';
 import { LeadsView } from './components/LeadsView';
 import { FollowUpView } from './components/FollowUpView';
 import { FollowUpReminderWidget } from './components/FollowUpReminderWidget';
+import { DashboardWelcomeCard } from './components/DashboardWelcomeCard';
+import { AbsensiView } from './components/AbsensiView';
+import { ChatView } from './components/ChatView';
 
 import { Lead, FollowUpSchedule, LeadSurveyStatus, LeadSource } from './types/crm';
+import { AttendanceRecord } from './types/attendance';
+import { ChatUserProfile, ChatMessage, ChatMessageType } from './types/chat';
 import { INITIAL_LEADS, INITIAL_FOLLOW_UPS } from './data/initialCrmData';
 
 import { getPackageById, MASTER_PACKAGES } from './data/packages';
 import { parseTanggalPasang } from './helpers/dateFormatter';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, BellRing, X, Radio } from 'lucide-react';
 import { supabase, initialUrlHasRecovery, getRecoveryMethodTimestamp } from './lib/supabase';
 
 export default function App() {
@@ -57,33 +61,39 @@ export default function App() {
   // Date prefill for customer form when creating skipped months
   const [defaultTanggalPasang, setDefaultTanggalPasang] = useState<string>('');
 
-  // 1. Theme (light, dark, space) & UI Style state
+  // 1. Theme (light, dark) & UI Style state
   const [theme, setTheme] = useState<AppTheme>(() => {
     const saved = localStorage.getItem('isp_crm_theme');
-    if (saved === 'space') return 'space';
-    if (saved === 'dark') return 'dark';
-    if (saved === 'light') return 'light';
+    if (saved === 'dark' || saved === 'space') return 'dark';
     return 'light';
   });
 
   const darkMode = theme === 'dark' || theme === 'space';
 
   const handleToggleTheme = () => {
-    setTheme((prev) => {
-      if (prev === 'light') return 'dark';
-      if (prev === 'dark') return 'space';
-      return 'light';
-    });
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   };
 
   const [uiStyle, setUiStyle] = useState<'klasik' | 'modern'>(() => {
+    const migrated = localStorage.getItem('isp_crm_ui_style_v2');
+    if (!migrated) {
+      localStorage.setItem('isp_crm_ui_style_v2', '1');
+      localStorage.setItem('isp_crm_ui_style', 'modern');
+      return 'modern';
+    }
     const saved = localStorage.getItem('isp_crm_ui_style');
-    return saved === 'modern' ? 'modern' : 'klasik';
+    return saved === 'klasik' ? 'klasik' : 'modern';
   });
 
   const [showLeadsMenu, setShowLeadsMenu] = useState<boolean>(() => {
+    const migrated = localStorage.getItem('isp_crm_show_leads_menu_v2');
+    if (!migrated) {
+      localStorage.setItem('isp_crm_show_leads_menu_v2', '1');
+      localStorage.setItem('isp_crm_show_leads_menu', 'true');
+      return true;
+    }
     const saved = localStorage.getItem('isp_crm_show_leads_menu');
-    return saved !== null ? saved === 'true' : false;
+    return saved !== null ? saved === 'true' : true;
   });
 
   const [showFollowUpMenu, setShowFollowUpMenu] = useState<boolean>(() => {
@@ -118,9 +128,11 @@ export default function App() {
     const root = document.documentElement;
     if (uiStyle === 'modern') {
       root.classList.add('ui-modern');
+      root.classList.remove('ui-klasik');
       localStorage.setItem('isp_crm_ui_style', 'modern');
     } else {
       root.classList.remove('ui-modern');
+      root.classList.add('ui-klasik');
       localStorage.setItem('isp_crm_ui_style', 'klasik');
     }
   }, [uiStyle]);
@@ -133,6 +145,26 @@ export default function App() {
 
   // 2c. Follow Up state (Empty by default for Guest)
   const [followUps, setFollowUps] = useState<FollowUpSchedule[]>([]);
+
+  // 2d. Absensi (Attendance) state persisted per user or guest
+  const [attendanceLogs, setAttendanceLogs] = useState<AttendanceRecord[]>(() => {
+    try {
+      const saved = localStorage.getItem('isp_crm_absensi_guest');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    const storageKey = user ? `isp_crm_absensi_${user.id}` : 'isp_crm_absensi_guest';
+    try {
+      const saved = localStorage.getItem(storageKey);
+      setAttendanceLogs(saved ? JSON.parse(saved) : []);
+    } catch {
+      setAttendanceLogs([]);
+    }
+  }, [user?.id]);
 
   // Sync state changes to localStorage for logged in user backup or guest
   useEffect(() => {
@@ -158,6 +190,215 @@ export default function App() {
       localStorage.setItem(`isp_crm_followups_${user.id}`, JSON.stringify(followUps));
     } catch (e) {}
   }, [followUps, user]);
+
+  // 2e. Team Chat state (registered users, messages, live online presence & PING! alerts)
+  const [chatUsers, setChatUsers] = useState<ChatUserProfile[]>([]);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [onlineUserIds, setOnlineUserIds] = useState<string[]>([]);
+  const [selectedChatPeerId, setSelectedChatPeerId] = useState<string | null>(null);
+  const [chatNeedsSqlSetup, setChatNeedsSqlSetup] = useState<boolean>(false);
+  const [incomingPingAlert, setIncomingPingAlert] = useState<{
+    senderId: string;
+    senderName: string;
+    messageId: string;
+  } | null>(null);
+  const chatChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+  const seenPingIdsRef = useRef<Set<string>>(new Set());
+
+  const playPingTone = useCallback(() => {
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const nowTime = ctx.currentTime;
+      [880, 1174.66].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, nowTime + idx * 0.11);
+        gain.gain.setValueAtTime(0.001, nowTime + idx * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.16, nowTime + idx * 0.11 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, nowTime + idx * 0.11 + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(nowTime + idx * 0.11);
+        osc.stop(nowTime + idx * 0.11 + 0.19);
+      });
+    } catch {
+      // Ignore audio context block if user hasn't interacted yet
+    }
+  }, []);
+
+  const mergeChatMessages = useCallback((incoming: ChatMessage[]) => {
+    if (incoming.length === 0) return;
+    setChatMessages((prev) => {
+      const map = new Map<string, ChatMessage>();
+      prev.forEach((m) => map.set(m.id, m));
+      incoming.forEach((m) => {
+        const existing = map.get(m.id);
+        if (!existing) {
+          map.set(m.id, m);
+        } else {
+          const nextDeleted = Boolean(existing.isDeleted || m.isDeleted);
+          map.set(m.id, {
+            ...existing,
+            ...m,
+            message: nextDeleted
+              ? 'Pesan telah ditarik'
+              : m.isEdited || !existing.isEdited
+              ? m.message
+              : existing.message,
+            mediaUrls: nextDeleted
+              ? []
+              : m.mediaUrls && m.mediaUrls.length > 0
+              ? m.mediaUrls
+              : existing.mediaUrls,
+            isEdited: Boolean(existing.isEdited || m.isEdited),
+            editedAt: m.editedAt || existing.editedAt,
+            isDeleted: nextDeleted,
+            deletedAt: m.deletedAt || existing.deletedAt,
+            isRead: existing.isRead || m.isRead,
+            readAt: m.readAt || existing.readAt,
+          });
+        }
+      });
+      return Array.from(map.values()).sort(
+        (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+      );
+    });
+  }, []);
+
+  const mergeChatUsers = useCallback((incoming: ChatUserProfile[]) => {
+    if (incoming.length === 0) return;
+    setChatUsers((prev) => {
+      const map = new Map<string, ChatUserProfile>();
+      prev.forEach((u) => map.set(u.id, u));
+      incoming.forEach((u) => {
+        const existing = map.get(u.id);
+        map.set(u.id, {
+          ...existing,
+          ...u,
+          fullName: u.fullName || existing?.fullName || u.email?.split('@')[0] || 'User',
+          email: u.email || existing?.email,
+          lastSeenAt: u.lastSeenAt || existing?.lastSeenAt,
+        });
+      });
+      return Array.from(map.values());
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    try {
+      localStorage.setItem(`isp_crm_chat_messages_${user.id}`, JSON.stringify(chatMessages));
+    } catch {}
+  }, [chatMessages, user]);
+
+  useEffect(() => {
+    if (chatUsers.length === 0) return;
+    try {
+      localStorage.setItem('isp_crm_chat_users', JSON.stringify(chatUsers));
+    } catch {}
+  }, [chatUsers]);
+
+  const fetchChatData = useCallback(async (userId: string) => {
+    let missingSchema = false;
+
+    // 1. Load cached local users & messages first
+    try {
+      const cachedUsersRaw = localStorage.getItem('isp_crm_chat_users');
+      if (cachedUsersRaw) {
+        const parsed = JSON.parse(cachedUsersRaw);
+        if (Array.isArray(parsed)) mergeChatUsers(parsed);
+      }
+      const cachedMsgsRaw = localStorage.getItem(`isp_crm_chat_messages_${userId}`);
+      if (cachedMsgsRaw) {
+        const parsedMsgs = JSON.parse(cachedMsgsRaw);
+        if (Array.isArray(parsedMsgs)) mergeChatMessages(parsedMsgs);
+      }
+    } catch {}
+
+    // 2. Fetch registered profiles from database
+    try {
+      const { data: profilesData, error: profErr } = await supabase
+        .from('profiles')
+        .select('id, full_name, email, last_seen_at, updated_at');
+
+      if (!profErr && Array.isArray(profilesData)) {
+        const formattedUsers: ChatUserProfile[] = profilesData
+          .filter((p: any) => !!p.id)
+          .map((p: any) => ({
+            id: p.id,
+            fullName: p.full_name || p.email?.split('@')[0] || 'User',
+            email: p.email || undefined,
+            lastSeenAt: p.last_seen_at || p.updated_at || undefined,
+          }));
+        mergeChatUsers(formattedUsers);
+      } else if (profErr) {
+        if (
+          profErr.message?.includes('email') ||
+          profErr.message?.includes('last_seen_at') ||
+          profErr.message?.includes('column')
+        ) {
+          missingSchema = true;
+          const { data: basicProfiles } = await supabase
+            .from('profiles')
+            .select('id, full_name, updated_at');
+          if (Array.isArray(basicProfiles)) {
+            mergeChatUsers(
+              basicProfiles
+                .filter((p: any) => !!p.id)
+                .map((p: any) => ({
+                  id: p.id,
+                  fullName: p.full_name || 'User',
+                  lastSeenAt: p.updated_at || undefined,
+                }))
+            );
+          }
+        }
+      }
+    } catch {}
+
+    // 3. Fetch chat messages from database
+    try {
+      const { data: msgsData, error: msgsErr } = await supabase
+        .from('chat_messages')
+        .select('*')
+        .or(`sender_id.eq.${userId},receiver_id.eq.${userId}`)
+        .order('created_at', { ascending: true });
+
+      if (!msgsErr && Array.isArray(msgsData)) {
+        const formattedMsgs: ChatMessage[] = msgsData.map((r: any) => ({
+          id: r.id,
+          senderId: r.sender_id,
+          senderName: r.sender_name || 'User',
+          receiverId: r.receiver_id,
+          message: r.message || '',
+          messageType: (r.message_type === 'ping' ? 'ping' : r.message_type === 'media' ? 'media' : 'text') as ChatMessageType,
+          mediaUrls: Array.isArray(r.media_urls) ? r.media_urls : [],
+          isEdited: Boolean(r.is_edited),
+          editedAt: r.edited_at || null,
+          isDeleted: Boolean(r.is_deleted) || r.message === 'Pesan telah ditarik',
+          deletedAt: r.deleted_at || null,
+          isRead: Boolean(r.is_read),
+          readAt: r.read_at || null,
+          createdAt: r.created_at || new Date().toISOString(),
+        }));
+        mergeChatMessages(formattedMsgs);
+      } else if (msgsErr) {
+        if (
+          msgsErr.code === '42P01' ||
+          msgsErr.message?.includes('chat_messages') ||
+          msgsErr.message?.includes('does not exist') ||
+          msgsErr.message?.includes('schema cache')
+        ) {
+          missingSchema = true;
+        }
+      }
+    } catch {}
+
+    setChatNeedsSqlSetup(missingSchema);
+  }, [mergeChatMessages, mergeChatUsers]);
 
   // Supabase Auth Listener & Realtime Data Loader
   useEffect(() => {
@@ -211,28 +452,55 @@ export default function App() {
             .order('createdAt', { ascending: false });
 
           if (!leadsError && leadsData !== null && isMounted) {
-            const formattedLeads: Lead[] = leadsData.map((r: any) => ({
-              id: r.id,
-              namaCalonPelanggan: r.namaCalonPelanggan || r.namaLead || 'Lead Tanpa Nama',
-              nomorHP: r.nomorHP || '',
-              alamat: r.alamat || r.alamatAlur || '',
-              area: r.area || '-',
-              paketDiminati: r.paketDiminati || '',
-              statusSurvei: (r.statusSurvei || r.status || 'Prospek Baru') as LeadSurveyStatus,
-              assignedSales: r.assignedSales || r.sales || '',
-              assignedCS: r.assignedCS || '',
-              sumberLead: (r.sumberLead || 'Lainnya') as LeadSource,
-              tanggalKontak: r.tanggalKontak || (r.createdAt ? r.createdAt.split('T')[0] : new Date().toISOString().split('T')[0]),
-              catatan: r.catatan || '',
-              keterangan: r.keterangan || r.catatan || '',
-              createdAt: r.createdAt || new Date().toISOString(),
-              convertedCustomerId: r.convertedCustomerId || undefined,
-            }));
+            const localMediaMap = new Map<string, string[]>();
+            try {
+              const localLeadsRaw =
+                localStorage.getItem(`isp_crm_leads_${currentUser.id}`) ||
+                localStorage.getItem('isp_crm_leads');
+              if (localLeadsRaw) {
+                const parsedLocal = JSON.parse(localLeadsRaw);
+                if (Array.isArray(parsedLocal)) {
+                  parsedLocal.forEach((item: any) => {
+                    if (item?.id && Array.isArray(item.mediaImages) && item.mediaImages.length > 0) {
+                      localMediaMap.set(item.id, item.mediaImages.slice(0, 3));
+                    }
+                  });
+                }
+              }
+            } catch {}
+
+            const formattedLeads: Lead[] = leadsData.map((r: any) => {
+              const remoteMedia = Array.isArray(r.mediaImages)
+                ? r.mediaImages
+                : Array.isArray(r.media_images)
+                ? r.media_images
+                : null;
+              return {
+                id: r.id,
+                namaCalonPelanggan: r.namaCalonPelanggan || r.namaLead || 'Lead Tanpa Nama',
+                nomorHP: r.nomorHP || '',
+                alamat: r.alamat || r.alamatAlur || '',
+                area: r.area || '-',
+                paketDiminati: r.paketDiminati || '',
+                statusSurvei: (r.statusSurvei || r.status || 'Prospek Baru') as LeadSurveyStatus,
+                assignedSales: r.assignedSales || r.sales || '',
+                assignedCS: r.assignedCS || '',
+                sumberLead: (r.sumberLead || 'Lainnya') as LeadSource,
+                tanggalKontak: r.tanggalKontak || (r.createdAt ? r.createdAt.split('T')[0] : new Date().toISOString().split('T')[0]),
+                catatan: r.catatan || '',
+                keterangan: r.keterangan || r.catatan || '',
+                mediaImages: remoteMedia ? remoteMedia.slice(0, 3) : (localMediaMap.get(r.id) || []),
+                createdAt: r.createdAt || new Date().toISOString(),
+                convertedCustomerId: r.convertedCustomerId || undefined,
+              };
+            });
             setLeads(formattedLeads);
           } else if (leadsError) {
             console.error('Error fetching leads from Supabase:', leadsError);
             try {
-              const localLeads = localStorage.getItem('isp_crm_leads');
+              const localLeads =
+                localStorage.getItem(`isp_crm_leads_${currentUser.id}`) ||
+                localStorage.getItem('isp_crm_leads');
               if (localLeads && isMounted) {
                 setLeads(JSON.parse(localLeads));
               }
@@ -262,7 +530,7 @@ export default function App() {
             } catch (e) {}
           }
 
-          // Fetch profile settings (target SA & full_name)
+          // Fetch & sync profile settings (target SA, full_name, email, last_seen_at)
           try {
             const { data: profile } = await supabase
               .from('profiles')
@@ -279,25 +547,96 @@ export default function App() {
                 localStorage.setItem('isp_crm_user_name', profile.full_name);
               }
             }
+
+            const syncedName =
+              profile?.full_name ||
+              currentUser.user_metadata?.full_name ||
+              currentUser.email?.split('@')[0] ||
+              'User';
+            const nowIso = new Date().toISOString();
+            const { error: upsertErr } = await supabase.from('profiles').upsert({
+              id: currentUser.id,
+              full_name: syncedName,
+              email: currentUser.email || '',
+              last_seen_at: nowIso,
+              updated_at: nowIso,
+            });
+            if (upsertErr) {
+              await supabase.from('profiles').upsert({
+                id: currentUser.id,
+                full_name: syncedName,
+                updated_at: nowIso,
+              });
+            }
           } catch (pe) {
             console.error('Error fetching user profile:', pe);
           }
 
-          // Module visibility preferences: Default to false (inactive) after first time login
+          if (isMounted) {
+            fetchChatData(currentUser.id);
+          }
+
+          // Fetch attendance_logs from database with localStorage merge/fallback
+          try {
+            const { data: attData, error: attErr } = await supabase
+              .from('attendance_logs')
+              .select('*')
+              .eq('user_id', currentUser.id)
+              .order('check_in_iso', { ascending: false });
+
+            if (!attErr && Array.isArray(attData) && isMounted) {
+              const dbLogs: AttendanceRecord[] = attData.map((r: any) => ({
+                id: r.id,
+                dateKey: r.date_key,
+                dayName: r.day_name,
+                dateFormatted: r.date_formatted,
+                checkInIso: r.check_in_iso,
+                checkInTime: r.check_in_time,
+                checkOutIso: r.check_out_iso || null,
+                checkOutTime: r.check_out_time || null,
+                durationSeconds: r.duration_seconds ?? undefined,
+                status: (r.status === 'checked_out' ? 'checked_out' : 'checked_in') as 'checked_in' | 'checked_out',
+              }));
+
+              const storageKey = `isp_crm_absensi_${currentUser.id}`;
+              let merged = dbLogs;
+              try {
+                const localRaw = localStorage.getItem(storageKey);
+                if (localRaw) {
+                  const localParsed = JSON.parse(localRaw);
+                  if (Array.isArray(localParsed)) {
+                    const dbIds = new Set(dbLogs.map((item) => item.id));
+                    const unsyncedLocal = localParsed.filter((item: any) => item?.id && !dbIds.has(item.id));
+                    merged = [...dbLogs, ...unsyncedLocal].sort(
+                      (a, b) => new Date(b.checkInIso).getTime() - new Date(a.checkInIso).getTime()
+                    );
+                  }
+                }
+                localStorage.setItem(storageKey, JSON.stringify(merged));
+              } catch {}
+              setAttendanceLogs(merged);
+            }
+          } catch {}
+
+          // Module visibility preferences: Menu Leads active (true) by default, Follow Up CS non-active (false) by default
+          const userLeadsMigratedKey = `isp_crm_show_leads_menu_v2_${currentUser.id}`;
           const savedUserLeads = localStorage.getItem(`isp_crm_show_leads_menu_${currentUser.id}`);
           const savedUserFollowUp = localStorage.getItem(`isp_crm_show_followup_menu_${currentUser.id}`);
 
-          let userLeadsPref = false;
+          let userLeadsPref = true;
           let userFollowUpPref = false;
 
-          if (savedUserLeads !== null) {
+          if (!localStorage.getItem(userLeadsMigratedKey)) {
+            localStorage.setItem(userLeadsMigratedKey, '1');
+            userLeadsPref = true;
+            localStorage.setItem(`isp_crm_show_leads_menu_${currentUser.id}`, 'true');
+          } else if (savedUserLeads !== null) {
             userLeadsPref = savedUserLeads === 'true';
           } else if (currentUser.user_metadata?.show_leads_menu !== undefined) {
             userLeadsPref = currentUser.user_metadata.show_leads_menu === true;
           } else {
-            // First time login default is false (non aktif)
-            userLeadsPref = false;
-            localStorage.setItem(`isp_crm_show_leads_menu_${currentUser.id}`, 'false');
+            userLeadsPref = true;
+            localStorage.setItem(`isp_crm_show_leads_menu_${currentUser.id}`, 'true');
           }
 
           if (savedUserFollowUp !== null) {
@@ -305,7 +644,7 @@ export default function App() {
           } else if (currentUser.user_metadata?.show_followup_menu !== undefined) {
             userFollowUpPref = currentUser.user_metadata.show_followup_menu === true;
           } else {
-            // First time login default is false (non aktif)
+            // Default Follow Up CS non-aktif
             userFollowUpPref = false;
             localStorage.setItem(`isp_crm_show_followup_menu_${currentUser.id}`, 'false');
           }
@@ -422,6 +761,577 @@ export default function App() {
     };
   }, []);
 
+  // Helper: Indonesia WIB (Asia/Jakarta) date/time formatting for Absensi
+  const getWibAttendanceParts = (d: Date) => {
+    const p2 = (n: number) => String(n).padStart(2, '0');
+    try {
+      const numParts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Jakarta',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+      }).formatToParts(d);
+      const idParts = new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }).formatToParts(d);
+      const getNum = (t: string) => numParts.find((p) => p.type === t)?.value || '';
+      const getId = (t: string) => idParts.find((p) => p.type === t)?.value || '';
+      const hh = String(parseInt(getNum('hour'), 10) % 24).padStart(2, '0');
+      return {
+        dateKey: `${getNum('year')}-${getNum('month')}-${getNum('day')}`,
+        dayName: getId('weekday'),
+        dateFormatted: `${getId('day')} ${getId('month')} ${getId('year')}`,
+        timeFormatted: `${hh}:${getNum('minute')}:${getNum('second')}`,
+      };
+    } catch {
+      const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const months = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+      ];
+      return {
+        dateKey: `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`,
+        dayName: days[d.getDay()],
+        dateFormatted: `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`,
+        timeFormatted: `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`,
+      };
+    }
+  };
+
+  // Absensi (Check In / Check Out) Handlers synced to Database
+  const handleCheckIn = async () => {
+    if (attendanceLogs.some((r) => r.status === 'checked_in')) return;
+    const nowDate = new Date();
+    const wib = getWibAttendanceParts(nowDate);
+    const newRecord: AttendanceRecord = {
+      id: `ABS-${Date.now()}`,
+      dateKey: wib.dateKey,
+      dayName: wib.dayName,
+      dateFormatted: wib.dateFormatted,
+      checkInIso: nowDate.toISOString(),
+      checkInTime: wib.timeFormatted,
+      checkOutIso: null,
+      checkOutTime: null,
+      status: 'checked_in',
+    };
+    const nextLogs = [newRecord, ...attendanceLogs];
+    setAttendanceLogs(nextLogs);
+    const storageKey = user ? `isp_crm_absensi_${user.id}` : 'isp_crm_absensi_guest';
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(nextLogs));
+    } catch {}
+
+    if (user) {
+      try {
+        await supabase.from('attendance_logs').upsert({
+          id: newRecord.id,
+          user_id: user.id,
+          date_key: newRecord.dateKey,
+          day_name: newRecord.dayName,
+          date_formatted: newRecord.dateFormatted,
+          check_in_iso: newRecord.checkInIso,
+          check_in_time: newRecord.checkInTime,
+          check_out_iso: null,
+          check_out_time: null,
+          duration_seconds: null,
+          status: 'checked_in',
+        });
+      } catch {}
+    }
+  };
+
+  const handleCheckOut = async () => {
+    const nowDate = new Date();
+    const wib = getWibAttendanceParts(nowDate);
+    const checkOutIso = nowDate.toISOString();
+    const checkOutTime = wib.timeFormatted;
+    const updatedRecords: AttendanceRecord[] = [];
+
+    const nextLogs = attendanceLogs.map((rec) => {
+      if (rec.status !== 'checked_in') return rec;
+      const durationSeconds = Math.max(
+        0,
+        Math.floor((nowDate.getTime() - new Date(rec.checkInIso).getTime()) / 1000)
+      );
+      const updatedRec: AttendanceRecord = {
+        ...rec,
+        checkOutIso,
+        checkOutTime,
+        durationSeconds,
+        status: 'checked_out',
+      };
+      updatedRecords.push(updatedRec);
+      return updatedRec;
+    });
+    setAttendanceLogs(nextLogs);
+    const storageKey = user ? `isp_crm_absensi_${user.id}` : 'isp_crm_absensi_guest';
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(nextLogs));
+    } catch {}
+
+    if (user && updatedRecords.length > 0) {
+      for (const rec of updatedRecords) {
+        try {
+          await supabase.from('attendance_logs').upsert({
+            id: rec.id,
+            user_id: user.id,
+            date_key: rec.dateKey,
+            day_name: rec.dayName,
+            date_formatted: rec.dateFormatted,
+            check_in_iso: rec.checkInIso,
+            check_in_time: rec.checkInTime,
+            check_out_iso: rec.checkOutIso || null,
+            check_out_time: rec.checkOutTime || null,
+            duration_seconds: rec.durationSeconds ?? 0,
+            status: 'checked_out',
+          });
+        } catch {}
+      }
+    }
+  };
+
+  const handleDeleteAttendance = async (id: string) => {
+    const nextLogs = attendanceLogs.filter((rec) => rec.id !== id);
+    setAttendanceLogs(nextLogs);
+    const storageKey = user ? `isp_crm_absensi_${user.id}` : 'isp_crm_absensi_guest';
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(nextLogs));
+    } catch {}
+
+    if (user) {
+      try {
+        await supabase
+          .from('attendance_logs')
+          .delete()
+          .eq('id', id)
+          .eq('user_id', user.id);
+      } catch {}
+    }
+  };
+
+  const activeAttendance = useMemo(
+    () => attendanceLogs.find((r) => r.status === 'checked_in') || null,
+    [attendanceLogs]
+  );
+
+  const currentUserDisplayName = user
+    ? user.user_metadata?.full_name || localStorage.getItem('isp_crm_user_name') || user.email?.split('@')[0] || 'User'
+    : localStorage.getItem('isp_crm_guest_name') || 'Guest';
+
+  // Realtime WebSocket Channel for Team Chat, Online Presence, Read Receipts, and BBM PING!
+  useEffect(() => {
+    if (!user?.id) {
+      setOnlineUserIds([]);
+      if (chatChannelRef.current) {
+        supabase.removeChannel(chatChannelRef.current);
+        chatChannelRef.current = null;
+      }
+      return;
+    }
+
+    const triggerIncomingPing = (msg: ChatMessage) => {
+      if (
+        msg.receiverId === user.id &&
+        msg.senderId !== user.id &&
+        msg.messageType === 'ping' &&
+        !msg.isRead &&
+        !seenPingIdsRef.current.has(msg.id)
+      ) {
+        seenPingIdsRef.current.add(msg.id);
+        playPingTone();
+        setIncomingPingAlert({
+          senderId: msg.senderId,
+          senderName: msg.senderName || 'Rekan Tim',
+          messageId: msg.id,
+        });
+      }
+    };
+
+    const channel = supabase.channel('the-achievers-team-chat', {
+      config: {
+        presence: {
+          key: user.id,
+        },
+      },
+    });
+
+    channel
+      .on('presence', { event: 'sync' }, () => {
+        const state = channel.presenceState() as Record<string, any[]>;
+        const activeIds: string[] = [];
+        const presenceUsers: ChatUserProfile[] = [];
+
+        Object.entries(state).forEach(([key, metas]) => {
+          if (key) activeIds.push(key);
+          const meta = Array.isArray(metas) && metas.length > 0 ? metas[0] : null;
+          if (meta?.id) {
+            presenceUsers.push({
+              id: meta.id,
+              fullName: meta.fullName || meta.email?.split('@')[0] || 'User',
+              email: meta.email,
+              lastSeenAt: meta.onlineAt,
+            });
+          }
+        });
+
+        setOnlineUserIds(activeIds);
+        if (presenceUsers.length > 0) {
+          mergeChatUsers(presenceUsers);
+        }
+      })
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'chat_messages' },
+        (payload) => {
+          const r: any = payload.new;
+          if (!r || (r.sender_id !== user.id && r.receiver_id !== user.id)) return;
+          const mapped: ChatMessage = {
+            id: r.id,
+            senderId: r.sender_id,
+            senderName: r.sender_name || 'User',
+            receiverId: r.receiver_id,
+            message: r.message || '',
+            messageType: r.message_type === 'ping' ? 'ping' : r.message_type === 'media' ? 'media' : 'text',
+            mediaUrls: Array.isArray(r.media_urls) ? r.media_urls : [],
+            isEdited: Boolean(r.is_edited),
+            editedAt: r.edited_at || null,
+            isDeleted: Boolean(r.is_deleted) || r.message === 'Pesan telah ditarik',
+            deletedAt: r.deleted_at || null,
+            isRead: Boolean(r.is_read),
+            readAt: r.read_at || null,
+            createdAt: r.created_at || new Date().toISOString(),
+          };
+          mergeChatMessages([mapped]);
+          triggerIncomingPing(mapped);
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'chat_messages' },
+        (payload) => {
+          const r: any = payload.new;
+          if (!r || (r.sender_id !== user.id && r.receiver_id !== user.id)) return;
+          const nextDeleted = Boolean(r.is_deleted) || r.message === 'Pesan telah ditarik';
+          setChatMessages((prev) =>
+            prev.map((m) =>
+              m.id === r.id
+                ? {
+                    ...m,
+                    message: r.message ?? m.message,
+                    mediaUrls: nextDeleted
+                      ? []
+                      : Array.isArray(r.media_urls)
+                      ? r.media_urls
+                      : m.mediaUrls,
+                    isEdited: Boolean(r.is_edited || m.isEdited),
+                    editedAt: r.edited_at || m.editedAt,
+                    isDeleted: nextDeleted,
+                    deletedAt: r.deleted_at || m.deletedAt,
+                    isRead: Boolean(r.is_read || m.isRead),
+                    readAt: r.read_at || m.readAt,
+                  }
+                : m
+            )
+          );
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'profiles' },
+        (payload) => {
+          const p: any = payload.new;
+          if (!p?.id) return;
+          mergeChatUsers([
+            {
+              id: p.id,
+              fullName: p.full_name || p.email?.split('@')[0] || 'User',
+              email: p.email,
+              lastSeenAt: p.last_seen_at || p.updated_at,
+            },
+          ]);
+        }
+      )
+      .on('broadcast', { event: 'chat:message' }, ({ payload }) => {
+        const msg = payload as ChatMessage | undefined;
+        if (!msg || (msg.senderId !== user.id && msg.receiverId !== user.id)) return;
+        mergeChatMessages([msg]);
+        triggerIncomingPing(msg);
+      })
+      .on('broadcast', { event: 'chat:update' }, ({ payload }) => {
+        const updated = payload as ChatMessage | undefined;
+        if (!updated || (updated.senderId !== user.id && updated.receiverId !== user.id)) return;
+        mergeChatMessages([updated]);
+      })
+      .on('broadcast', { event: 'chat:read' }, ({ payload }) => {
+        const data = payload as { readerId: string; peerId: string; readAt: string } | undefined;
+        if (!data) return;
+        if (data.peerId === user.id || data.readerId === user.id) {
+          setChatMessages((prev) =>
+            prev.map((m) =>
+              m.senderId === data.peerId && m.receiverId === data.readerId && !m.isRead
+                ? { ...m, isRead: true, readAt: data.readAt }
+                : m
+            )
+          );
+        }
+      })
+      .subscribe(async (status) => {
+        if (status === 'SUBSCRIBED') {
+          try {
+            await channel.track({
+              id: user.id,
+              fullName: currentUserDisplayName,
+              email: user.email || '',
+              onlineAt: new Date().toISOString(),
+            });
+          } catch {}
+        }
+      });
+
+    chatChannelRef.current = channel;
+
+    return () => {
+      supabase.removeChannel(channel);
+      chatChannelRef.current = null;
+    };
+  }, [user?.id, user?.email, currentUserDisplayName, mergeChatMessages, mergeChatUsers, playPingTone]);
+
+  // Send Chat Message, Media, or BBM-style PING!
+  const handleSendChatMessage = useCallback(
+    async (
+      receiverId: string,
+      text: string,
+      type: ChatMessageType = 'text',
+      mediaUrls: string[] = []
+    ) => {
+      if (!user) return;
+      const nowIso = new Date().toISOString();
+      const cleanMedia = Array.isArray(mediaUrls) ? mediaUrls.slice(0, 3) : [];
+      const newMsg: ChatMessage = {
+        id: `MSG-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        senderId: user.id,
+        senderName: currentUserDisplayName,
+        receiverId,
+        message: text,
+        messageType: cleanMedia.length > 0 ? 'media' : type,
+        mediaUrls: cleanMedia,
+        isEdited: false,
+        editedAt: null,
+        isDeleted: false,
+        deletedAt: null,
+        isRead: false,
+        readAt: null,
+        createdAt: nowIso,
+      };
+
+      mergeChatMessages([newMsg]);
+
+      try {
+        await chatChannelRef.current?.send({
+          type: 'broadcast',
+          event: 'chat:message',
+          payload: newMsg,
+        });
+      } catch {}
+
+      try {
+        const { error } = await supabase.from('chat_messages').insert({
+          id: newMsg.id,
+          sender_id: newMsg.senderId,
+          sender_name: newMsg.senderName,
+          receiver_id: newMsg.receiverId,
+          message: newMsg.message,
+          message_type: newMsg.messageType,
+          media_urls: cleanMedia,
+          is_edited: false,
+          is_deleted: false,
+          is_read: false,
+          created_at: newMsg.createdAt,
+        });
+
+        if (error) {
+          // Fallback if media_urls/is_edited/is_deleted columns haven't been added yet
+          if (error.message?.includes('column')) {
+            await supabase.from('chat_messages').insert({
+              id: newMsg.id,
+              sender_id: newMsg.senderId,
+              sender_name: newMsg.senderName,
+              receiver_id: newMsg.receiverId,
+              message: newMsg.message,
+              message_type: newMsg.messageType === 'ping' ? 'ping' : 'text',
+              is_read: false,
+              created_at: newMsg.createdAt,
+            });
+          } else if (
+            error.code === '42P01' ||
+            error.message?.includes('chat_messages') ||
+            error.message?.includes('does not exist') ||
+            error.message?.includes('schema cache')
+          ) {
+            setChatNeedsSqlSetup(true);
+          }
+        }
+      } catch {}
+    },
+    [user, currentUserDisplayName, mergeChatMessages]
+  );
+
+  // Edit own chat message within 10 minutes
+  const handleEditChatMessage = useCallback(
+    async (messageId: string, newText: string) => {
+      if (!user) return;
+      const target = chatMessages.find((m) => m.id === messageId);
+      if (!target || target.senderId !== user.id || target.isDeleted) return;
+      if (Date.now() - new Date(target.createdAt).getTime() >= 10 * 60 * 1000) return;
+
+      const nowIso = new Date().toISOString();
+      const updatedMsg: ChatMessage = {
+        ...target,
+        message: newText,
+        isEdited: true,
+        editedAt: nowIso,
+      };
+      mergeChatMessages([updatedMsg]);
+
+      try {
+        await chatChannelRef.current?.send({
+          type: 'broadcast',
+          event: 'chat:update',
+          payload: updatedMsg,
+        });
+      } catch {}
+
+      try {
+        const { error } = await supabase
+          .from('chat_messages')
+          .update({
+            message: newText,
+            is_edited: true,
+            edited_at: nowIso,
+          })
+          .eq('id', messageId)
+          .eq('sender_id', user.id);
+
+        if (error && error.message?.includes('column')) {
+          await supabase
+            .from('chat_messages')
+            .update({ message: newText })
+            .eq('id', messageId)
+            .eq('sender_id', user.id);
+        }
+      } catch {}
+    },
+    [user, chatMessages, mergeChatMessages]
+  );
+
+  // Recall ("Tarik") own chat message within 10 minutes
+  const handleRecallChatMessage = useCallback(
+    async (messageId: string) => {
+      if (!user) return;
+      const target = chatMessages.find((m) => m.id === messageId);
+      if (!target || target.senderId !== user.id || target.isDeleted) return;
+      if (Date.now() - new Date(target.createdAt).getTime() >= 10 * 60 * 1000) return;
+
+      const nowIso = new Date().toISOString();
+      const updatedMsg: ChatMessage = {
+        ...target,
+        message: 'Pesan telah ditarik',
+        messageType: 'text',
+        mediaUrls: [],
+        isDeleted: true,
+        deletedAt: nowIso,
+      };
+      mergeChatMessages([updatedMsg]);
+
+      try {
+        await chatChannelRef.current?.send({
+          type: 'broadcast',
+          event: 'chat:update',
+          payload: updatedMsg,
+        });
+      } catch {}
+
+      try {
+        const { error } = await supabase
+          .from('chat_messages')
+          .update({
+            message: 'Pesan telah ditarik',
+            message_type: 'text',
+            media_urls: [],
+            is_deleted: true,
+            deleted_at: nowIso,
+          })
+          .eq('id', messageId)
+          .eq('sender_id', user.id);
+
+        if (error && error.message?.includes('column')) {
+          await supabase
+            .from('chat_messages')
+            .update({ message: 'Pesan telah ditarik' })
+            .eq('id', messageId)
+            .eq('sender_id', user.id);
+        }
+      } catch {}
+    },
+    [user, chatMessages, mergeChatMessages]
+  );
+
+  // Mark conversation as read in DB & broadcast read receipt
+  const handleMarkChatConversationRead = useCallback(
+    async (peerId: string) => {
+      if (!user) return;
+      const hasUnread = chatMessages.some(
+        (m) => m.senderId === peerId && m.receiverId === user.id && !m.isRead
+      );
+      if (!hasUnread) return;
+
+      const nowIso = new Date().toISOString();
+      setChatMessages((prev) =>
+        prev.map((m) =>
+          m.senderId === peerId && m.receiverId === user.id && !m.isRead
+            ? { ...m, isRead: true, readAt: nowIso }
+            : m
+        )
+      );
+
+      try {
+        await chatChannelRef.current?.send({
+          type: 'broadcast',
+          event: 'chat:read',
+          payload: { readerId: user.id, peerId, readAt: nowIso },
+        });
+      } catch {}
+
+      try {
+        await supabase
+          .from('chat_messages')
+          .update({ is_read: true, read_at: nowIso })
+          .eq('sender_id', peerId)
+          .eq('receiver_id', user.id)
+          .eq('is_read', false);
+      } catch {}
+    },
+    [user, chatMessages]
+  );
+
+  const chatUnreadCount = useMemo(() => {
+    if (!user) return 0;
+    return chatMessages.filter((m) => m.receiverId === user.id && !m.isRead).length;
+  }, [chatMessages, user]);
+
+  const chatOnlinePeersCount = useMemo(() => {
+    if (!user) return 0;
+    return onlineUserIds.filter((id) => id !== user.id).length;
+  }, [onlineUserIds, user]);
+
   // Logout Handler & Strict Session Invalidation
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -430,6 +1340,12 @@ export default function App() {
     setCustomers([]);
     setLeads([]);
     setFollowUps([]);
+    setChatUsers([]);
+    setChatMessages([]);
+    setOnlineUserIds([]);
+    setSelectedChatPeerId(null);
+    setIncomingPingAlert(null);
+    setChatNeedsSqlSetup(false);
     setShowLeadsMenu(false);
     setShowFollowUpMenu(false);
     setIsPasswordRecovery(false);
@@ -600,6 +1516,7 @@ export default function App() {
           tanggalKontak: lead.tanggalKontak || '',
           catatan: lead.catatan || '',
           keterangan: lead.keterangan || lead.catatan || '',
+          mediaImages: (lead.mediaImages || []).slice(0, 3),
           convertedCustomerId: lead.convertedCustomerId || null,
           createdAt: lead.createdAt || new Date().toISOString(),
         };
@@ -1378,6 +2295,12 @@ export default function App() {
         <LandingPage
           onEnterApp={() => setIsLandingPage(false)}
           onOpenAuth={() => setIsAuthModalOpen(true)}
+          onAuthSuccess={() => {
+            setIsPasswordRecovery(false);
+            sessionStorage.removeItem('isp_crm_password_recovery');
+            setActiveTab('revenue_analytics');
+            setIsLandingPage(false);
+          }}
           user={user}
           darkMode={darkMode}
           theme={theme}
@@ -1411,9 +2334,15 @@ export default function App() {
         isOpen={isSidebarOpen}
         onToggleOpen={() => setIsSidebarOpen(!isSidebarOpen)}
         stats={stats}
+        leadsCount={leads.length}
+        chatUnreadCount={chatUnreadCount}
+        chatOnlineCount={chatOnlinePeersCount}
         onOpenLanding={() => setIsLandingPage(true)}
         showLeadsMenu={!!user && showLeadsMenu}
         showFollowUpMenu={!!user && showFollowUpMenu}
+        user={user}
+        onLogout={handleLogout}
+        isCheckedIn={!!activeAttendance}
       />
 
       {/* Main Content Body */}
@@ -1436,7 +2365,6 @@ export default function App() {
           onOpenAuth={() => setIsAuthModalOpen(true)}
           onOpenSqlModal={() => setIsSqlModalOpen(true)}
           onOpenLanding={() => setIsLandingPage(true)}
-          onLogout={handleLogout}
         />
 
         {isLoading ? (
@@ -1445,19 +2373,26 @@ export default function App() {
           </div>
         ) : (
           <main className="flex-1 overflow-y-auto flex flex-col">
-            <div className="p-2 sm:p-3 space-y-2.5 max-w-[1600px] w-full mx-auto">
+            <div className="p-3 sm:p-5 space-y-4 max-w-[1600px] w-full mx-auto">
               {/* TAB 1: REVENUE SUB-VIEWS */}
               {(activeTab === 'revenue' || activeTab === 'revenue_analytics' || activeTab === 'revenue_table') && (
-                <div className="space-y-2.5">
+                <div className="space-y-4">
                   {/* VIEW 1: Statistik Ringkasan */}
                   {(activeTab === 'revenue' || activeTab === 'revenue_analytics') && (
-                    <div className="space-y-2.5 animate-in slide-in-from-bottom-2 duration-500">
-                      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2.5">
-                        <div className="lg:col-span-2 space-y-2.5">
-                          <StatsCard stats={stats} />
-                          <TierRulesCard activeTierLevel={getCurrentTier(stats.totalClosing, stats.totalMonthlyNetRevenue).level} />
+                    <div className="space-y-4 animate-in slide-in-from-bottom-2 duration-500">
+                      <DashboardWelcomeCard
+                        userName={currentUserDisplayName}
+                        activeAttendance={activeAttendance}
+                        activeTierLevel={getCurrentTier(stats.totalClosing, stats.totalMonthlyNetRevenue).level}
+                        onOpenAbsensi={() => setActiveTab('absensi')}
+                      />
+
+                      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
+                        <div className="lg:col-span-2">
+                          <RevenueChart customers={calculateAllCustomerMetrics(customers).customersWithCalculations} />
                         </div>
-                        <div className="lg:col-span-1">
+                        <div className="lg:col-span-1 flex flex-col gap-3">
+                          <StatsCard stats={stats} targetSa={monthlyTargetSa} />
                           <TargetSaCard
                             currentActiveSa={stats.totalClosing}
                             targetSa={monthlyTargetSa}
@@ -1466,8 +2401,8 @@ export default function App() {
                         </div>
                       </div>
 
-                      {/* Widget Reminder Follow Up CS Harian & Quick Leads */}
-                      {(showFollowUpMenu || showLeadsMenu) && (
+                      {/* Widget Reminder Follow Up CS Harian & Quick Leads (Hanya tampil jika menu Follow Up CS aktif) */}
+                      {!!user && showFollowUpMenu && (
                         <FollowUpReminderWidget
                           schedules={followUps}
                           leads={leads}
@@ -1475,8 +2410,6 @@ export default function App() {
                           onUpdateScheduleStatus={(id, status) => handleUpdateFollowUp(id, { status })}
                         />
                       )}
-
-                      <RevenueChart customers={calculateAllCustomerMetrics(customers).customersWithCalculations} />
                     </div>
                   )}
 
@@ -1515,13 +2448,26 @@ export default function App() {
                 </div>
               )}
 
+              {/* TAB 1b: ABSENSI KERJA VIEW */}
+              {activeTab === 'absensi' && (
+                <div className="animate-in slide-in-from-bottom-4 duration-500 flex-1">
+                  <AbsensiView
+                    userName={currentUserDisplayName}
+                    records={attendanceLogs}
+                    onCheckIn={handleCheckIn}
+                    onCheckOut={handleCheckOut}
+                    onDeleteRecord={handleDeleteAttendance}
+                  />
+                </div>
+              )}
+
               {/* TAB 2: LEADS MANAGEMENT VIEW */}
               {activeTab === 'leads' && (
                 <div className="animate-in slide-in-from-bottom-4 duration-500 flex-1">
                   <LeadsView
                     leads={leads}
                     schedules={followUps}
-                    currentUserName={user?.user_metadata?.full_name || user?.email?.split('@')[0] || localStorage.getItem('isp_crm_user_name') || localStorage.getItem('isp_crm_guest_name') || 'MoraCockpit'}
+                    currentUserName={user?.user_metadata?.full_name || user?.email?.split('@')[0] || localStorage.getItem('isp_crm_user_name') || localStorage.getItem('isp_crm_guest_name') || 'The Achievers'}
                     onAddLead={handleAddLead}
                     onBulkAddLeads={handleBulkAddLeads}
                     onUpdateLead={handleUpdateLead}
@@ -1530,6 +2476,27 @@ export default function App() {
                     onConvertToClosing={handleConvertToClosing}
                     onScheduleFollowUp={handleAddFollowUp}
                   />
+                </div>
+              )}
+
+              {/* TAB 2b: FAT (Oxylite & Stream - Soon) VIEW */}
+              {activeTab === 'fat' && (
+                <div className="animate-in slide-in-from-bottom-4 duration-500 flex-1 p-6 max-w-7xl mx-auto w-full">
+                  <div className="bg-white dark:bg-slate-900 rounded-3xl p-10 border border-slate-200/80 dark:border-slate-800/80 shadow-lg text-center space-y-6">
+                    <div className="w-20 h-20 mx-auto rounded-3xl bg-violet-100 dark:bg-violet-950/60 flex items-center justify-center border border-violet-200 dark:border-violet-800 shadow-sm">
+                      <Radio className="w-10 h-10 text-violet-600 dark:text-violet-400 animate-pulse" />
+                    </div>
+                    <div>
+                      <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">FAT (Oxylite &amp; Stream)</h2>
+                      <p className="text-slate-600 dark:text-slate-400 mt-2 max-w-md mx-auto text-sm leading-relaxed">
+                        Modul Fiber Access Terminal (FAT), monitoring jaringan Oxylite, dan manajemen streaming sedang dalam tahap pengembangan.
+                      </p>
+                    </div>
+                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 font-bold text-sm">
+                      <span className="w-2 h-2 rounded-full bg-violet-500 animate-ping" />
+                      Segera Hadir (Coming Soon)
+                    </div>
+                  </div>
                 </div>
               )}
 
@@ -1561,6 +2528,36 @@ export default function App() {
                       setSelectedYear(year);
                       setActiveTab('revenue_table');
                     }}
+                  />
+                </div>
+              )}
+
+              {/* TAB 4b: TEAM CHAT & PING! */}
+              {activeTab === 'chat' && (
+                <div className="animate-in slide-in-from-bottom-4 duration-500 flex-1">
+                  <ChatView
+                    currentUser={
+                      user
+                        ? {
+                            id: user.id,
+                            fullName: currentUserDisplayName,
+                            email: user.email,
+                          }
+                        : null
+                    }
+                    users={chatUsers}
+                    messages={chatMessages}
+                    onlineUserIds={onlineUserIds}
+                    selectedPeerId={selectedChatPeerId}
+                    onSelectPeer={setSelectedChatPeerId}
+                    onSendMessage={handleSendChatMessage}
+                    onEditMessage={handleEditChatMessage}
+                    onRecallMessage={handleRecallChatMessage}
+                    onMarkConversationRead={handleMarkChatConversationRead}
+                    onRefreshUsers={() => user?.id && fetchChatData(user.id)}
+                    needsSqlSetup={chatNeedsSqlSetup}
+                    onOpenSqlModal={() => setIsSqlModalOpen(true)}
+                    onOpenAuth={() => setIsAuthModalOpen(true)}
                   />
                 </div>
               )}
@@ -1637,34 +2634,82 @@ export default function App() {
         onClose={() => setIsSqlModalOpen(false)}
       />
 
-      {/* Delete Customer Confirmation */}
-      {deletingCustomer && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-[12px] p-5 max-w-sm w-full shadow-xl space-y-4 text-[12px]">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">
-                <AlertTriangle className="w-5 h-5" />
+      {/* Incoming BBM-style PING! Banner */}
+      {incomingPingAlert && (
+        <div className="fixed top-20 right-4 z-50 max-w-xs w-full bg-rose-600 text-white rounded-2xl p-3.5 shadow-2xl border border-rose-400/70 animate-in slide-in-from-top-3 duration-200">
+          <div className="flex items-start justify-between gap-2.5">
+            <div className="flex items-start gap-2.5">
+              <div className="p-2 rounded-xl bg-white/20 shrink-0 animate-bounce">
+                <BellRing className="w-4 h-4 text-white" />
               </div>
               <div>
-                <h4 className="font-bold text-[14px] text-slate-900 dark:text-slate-100">
+                <div className="text-xs font-extrabold tracking-wider uppercase">
+                  PING!!! dari {incomingPingAlert.senderName}
+                </div>
+                <p className="text-[11px] text-rose-100 mt-0.5">
+                  Rekan Anda memanggil cepat di Chat Tim.
+                </p>
+                <div className="flex items-center gap-2 mt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedChatPeerId(incomingPingAlert.senderId);
+                      setActiveTab('chat');
+                      setIncomingPingAlert(null);
+                    }}
+                    className="px-3 py-1 rounded-lg bg-white text-rose-700 font-bold text-[11px] hover:bg-rose-50 transition-colors cursor-pointer"
+                  >
+                    Balas Chat
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIncomingPingAlert(null)}
+                    className="px-2.5 py-1 rounded-lg bg-rose-700/80 hover:bg-rose-800 text-white font-semibold text-[11px] transition-colors cursor-pointer"
+                  >
+                    Tutup
+                  </button>
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIncomingPingAlert(null)}
+              className="p-1 rounded-lg hover:bg-white/20 text-white/80 hover:text-white cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Customer Confirmation */}
+      {deletingCustomer && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 max-w-sm w-full shadow-2xl space-y-4 text-xs">
+            <div className="flex items-start gap-3">
+              <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200/60 dark:border-rose-900/50 shrink-0">
+                <AlertTriangle className="w-5 h-5" />
+              </div>
+              <div className="space-y-1">
+                <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100">
                   Konfirmasi Hapus Pelanggan
                 </h4>
-                <p className="text-slate-500 dark:text-slate-400">
+                <p className="text-slate-500 dark:text-slate-400 leading-relaxed">
                   Apakah Anda yakin ingin menghapus data pelanggan ini? Data komisi akan dikalkulasi ulang.
                 </p>
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
               <button
                 onClick={() => setDeletingCustomer(null)}
-                className="px-3 py-1.5 font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg"
+                className="px-3.5 py-2 font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl transition-colors cursor-pointer"
               >
                 Batal
               </button>
               <button
                 onClick={confirmDeleteCustomer}
-                className="px-3.5 py-1.5 font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-lg shadow-xs"
+                className="px-4 py-2 font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-xs transition-colors cursor-pointer"
               >
                 Ya, Hapus
               </button>

@@ -84,22 +84,22 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs overflow-y-auto">
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 10 }}
           transition={{ duration: 0.15 }}
-          className="relative w-full max-w-md bg-white dark:bg-[#0F172A] border-2 border-slate-200 dark:border-slate-800 rounded-none shadow-2xl overflow-hidden my-8"
+          className="relative w-full max-w-md bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden my-8"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-5 py-4 bg-slate-50/80 dark:bg-slate-900/80 border-b-2 border-slate-200 dark:border-slate-800">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-none bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+          <div className="flex items-center justify-between px-6 py-4 bg-slate-50/80 dark:bg-slate-900/70 border-b border-slate-200/80 dark:border-slate-800">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25">
                 <Zap className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-extrabold text-[15px] text-slate-900 dark:text-slate-100 uppercase tracking-wide">
+                <h3 className="font-bold text-[15px] text-slate-900 dark:text-slate-100">
                   Pembuatan Cepat (Quick Add)
                 </h3>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -109,23 +109,23 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
             </div>
             <button
               onClick={onClose}
-              className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-none border border-slate-200 dark:border-slate-800 transition-colors"
+              className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl border border-slate-200/80 dark:border-slate-800 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="p-5 space-y-4 text-[12px]">
+          <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
             {/* 1. Pilih Paket */}
             <div>
-              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase">
+              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                 Pilih Paket ISP <span className="text-rose-500">*</span>
               </label>
               <select
                 value={packageId}
                 onChange={(e) => setPackageId(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 rounded-none font-bold text-slate-900 dark:text-slate-100 focus:outline-hidden focus:border-amber-500 uppercase"
+                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-xl font-semibold text-slate-900 dark:text-slate-100 focus:outline-hidden focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
               >
                 {MASTER_PACKAGES.map((pkg) => (
                   <option key={pkg.id} value={pkg.id}>
@@ -138,7 +138,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
             {/* 2. Jumlah / Qty & Periode */}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase">
+                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                   Jumlah (Qty) <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
@@ -148,23 +148,23 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                     max={100}
                     value={qty}
                     onChange={(e) => setQty(Math.max(1, parseInt(e.target.value) || 1))}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 rounded-none font-bold text-slate-900 dark:text-slate-100 focus:outline-hidden focus:border-amber-500"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-xl font-bold font-mono text-slate-900 dark:text-slate-100 focus:outline-hidden focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
                     placeholder="1"
                   />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-[11px] font-bold uppercase pointer-events-none">
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-[11px] font-semibold pointer-events-none">
                     Data
                   </span>
                 </div>
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase">
+                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                   Periode Langganan <span className="text-rose-500">*</span>
                 </label>
                 <select
                   value={periode}
                   onChange={(e) => setPeriode(e.target.value as BillingPeriod)}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 rounded-none font-bold text-slate-900 dark:text-slate-100 focus:outline-hidden focus:border-amber-500 uppercase"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-xl font-semibold text-slate-900 dark:text-slate-100 focus:outline-hidden focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
                 >
                   <option value="Bulanan">Bulanan (1 Bulan)</option>
                   <option value="3 Bulan">3 Bulan (Diskon 10%)</option>
@@ -176,57 +176,56 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
 
             {/* 3. Tanggal Pasang */}
             <div>
-              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase">
+              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                 Tanggal Pasang / Periode Bulan <span className="text-rose-500">*</span>
               </label>
               <input
                 type="date"
                 value={tanggalPasang}
                 onChange={(e) => setTanggalPasang(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 rounded-none font-bold text-slate-900 dark:text-slate-100 focus:outline-hidden focus:border-amber-500 uppercase"
+                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-xl font-semibold text-slate-900 dark:text-slate-100 focus:outline-hidden focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
               />
             </div>
 
             {/* 4. Status */}
             <div>
-              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase">
+              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                 Status Data <span className="text-rose-500">*</span>
               </label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as CustomerStatus)}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 rounded-none font-bold text-slate-900 dark:text-slate-100 focus:outline-hidden focus:border-amber-500 uppercase"
+                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-xl font-semibold text-slate-900 dark:text-slate-100 focus:outline-hidden focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
               >
-                <option value="Aktif">Aktif (Masuk Revenue & Komisi)</option>
+                <option value="Aktif">Aktif (Masuk Revenue &amp; Komisi)</option>
                 <option value="Refund">Refund (Pengurangan Revenue)</option>
                 <option value="Dismantle">Dismantle (Pengurangan Revenue)</option>
               </select>
             </div>
 
             {/* Live Calculation Preview Card */}
-            <div className="p-3.5 rounded-none bg-slate-50 dark:bg-slate-900/90 border-2 border-slate-200 dark:border-slate-800 space-y-2">
-              <div className="flex items-center justify-between text-[11px] font-bold text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 pb-1.5 uppercase">
-                <span className="flex items-center gap-1">
-                  <Calculator className="w-3.5 h-3.5 text-amber-500" /> Estimasi Per
-                  Record:
+            <div className="p-3.5 rounded-xl bg-slate-50/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 space-y-2">
+              <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-400 border-b border-slate-200/80 dark:border-slate-800 pb-2">
+                <span className="flex items-center gap-1.5">
+                  <Calculator className="w-3.5 h-3.5 text-amber-500" /> Estimasi Per Record:
                 </span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-extrabold">
+                <span className="text-emerald-600 dark:text-emerald-400 font-bold font-mono">
                   Net Rev: {formatRupiah(revenuePreview.monthlyNetRevenue)}/bln
                 </span>
               </div>
 
-              <div className="flex justify-between items-center text-[12px] pt-0.5">
-                <span className="text-slate-600 dark:text-slate-400 font-bold uppercase">
+              <div className="flex justify-between items-center text-xs pt-0.5">
+                <span className="text-slate-600 dark:text-slate-400 font-semibold">
                   Total {qty} Record Net Revenue:
                 </span>
-                <span className="text-[14px] font-black text-amber-600 dark:text-amber-400">
+                <span className="text-sm font-extrabold text-amber-600 dark:text-amber-400 font-mono">
                   {formatRupiah(revenuePreview.monthlyNetRevenue * qty)}/bln
                 </span>
               </div>
             </div>
 
             {/* Info Box */}
-            <div className="flex items-start gap-2 p-2.5 rounded-none bg-amber-50 dark:bg-amber-950/40 border-2 border-amber-200 dark:border-amber-900 text-[11px] text-amber-800 dark:text-amber-300">
+            <div className="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-900/70 text-[11px] text-amber-800 dark:text-amber-300">
               <Info className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
               <span>
                 Nama Pelanggan, Nomor HP, dan Tanggal Aktif akan diset sebagai{' '}
@@ -235,17 +234,17 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
             </div>
 
             {/* Actions */}
-            <div className="flex justify-end gap-2 pt-2 border-t-2 border-slate-200 dark:border-slate-800">
+            <div className="flex justify-end gap-2 pt-3 border-t border-slate-200/80 dark:border-slate-800">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-none border-2 border-slate-300 dark:border-slate-700 transition-colors uppercase cursor-pointer"
+                className="px-4 py-2 font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
               >
                 Batal
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 px-4 py-2 font-extrabold bg-amber-500 hover:bg-amber-600 text-white rounded-none border-2 border-amber-600 transition-colors uppercase cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl shadow-xs transition-colors cursor-pointer"
               >
                 <Zap className="w-4 h-4 fill-current" />
                 Simpan {qty} Data

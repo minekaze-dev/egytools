@@ -22,11 +22,14 @@ export type LeadSource =
   | 'MGM'
   | 'Qiscus FB'
   | 'Qiscus Live Chat'
+  | 'Qiscus WebChat'
   | 'Qiscus Website'
   | 'Ads Personal'
   | 'Webcover'
   | 'Tiktok'
   | 'Whatsapp'
+  | 'Tipsani'
+  | 'Internal'
   | 'Sosmed' 
   | 'Brosur' 
   | 'Walk-in' 
@@ -49,6 +52,7 @@ export interface Lead {
   tanggalKontak: string; // YYYY-MM-DD
   catatan?: string;
   keterangan?: string;
+  mediaImages?: string[];
   createdAt: string;
   convertedCustomerId?: string;
 }

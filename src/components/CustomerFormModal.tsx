@@ -126,93 +126,93 @@ export const CustomerFormModal: React.FC<CustomerFormModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+      <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
         <motion.div
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.96 }}
-          className="bg-white dark:bg-[#0F172A] border-2 border-slate-200 dark:border-slate-800 rounded-none max-w-2xl w-full shadow-2xl overflow-hidden my-8"
+          className="bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden my-8"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-5 py-3.5 border-b-2 border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
-            <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-none bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200/80 dark:border-blue-800/70">
                 <UserPlus className="w-4 h-4" />
               </div>
-              <h3 className="text-[15px] font-extrabold text-slate-900 dark:text-slate-100 uppercase tracking-wide">
+              <h3 className="text-[15px] font-bold text-slate-900 dark:text-slate-100">
                 {initialData ? 'Edit Data Pelanggan' : 'Tambah Pelanggan Baru'}
               </h3>
             </div>
 
             <button
               onClick={onClose}
-              className="p-1.5 rounded-none hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors border border-slate-200 dark:border-slate-800"
+              className="p-1.5 rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors border border-slate-200/80 dark:border-slate-800 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          <form onSubmit={handleSubmit(onFormSubmit)} className="p-5 space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-[12px]">
+          <form onSubmit={handleSubmit(onFormSubmit)} className="p-6 space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
               {/* Nama Pelanggan */}
               <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase">
+                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                   Nama Pelanggan <span className="text-slate-400 font-normal text-[11px]">(Opsional)</span>
                 </label>
                 <input
                   type="text"
                   placeholder="Contoh: PT Solusi Tekno Nusantara"
                   {...register('namaPelanggan')}
-                  className="w-full px-3 py-1.5 text-[12px] bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 rounded-none focus:outline-hidden focus:border-blue-600 dark:text-slate-100"
+                  className="w-full px-3.5 py-2 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-xl focus:outline-hidden focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:text-slate-100"
                 />
               </div>
 
               {/* ID Pelanggan */}
               <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase">
+                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                   ID Pelanggan <span className="text-slate-400 font-normal text-[11px]">(Opsional)</span>
                 </label>
                 <input
                   type="text"
                   placeholder="Contoh: 1008273641"
                   {...register('nomorInternet')}
-                  className="w-full px-3 py-1.5 text-[12px] bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 rounded-none focus:outline-hidden focus:border-blue-600 dark:text-slate-100"
+                  className="w-full px-3.5 py-2 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-xl focus:outline-hidden focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:text-slate-100 font-mono"
                 />
               </div>
 
               {/* Nomor HP */}
               <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase">
+                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                   Nomor Telepon / HP <span className="text-slate-400 font-normal text-[11px]">(Opsional)</span>
                 </label>
                 <input
                   type="text"
                   placeholder="081234567890"
                   {...register('nomorHP')}
-                  className="w-full px-3 py-1.5 text-[12px] bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 rounded-none focus:outline-hidden focus:border-blue-600 dark:text-slate-100"
+                  className="w-full px-3.5 py-2 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-xl focus:outline-hidden focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:text-slate-100 font-mono"
                 />
               </div>
 
               {/* Tanggal Pasang */}
               <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase">
+                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                   Tanggal Pasang <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="date"
                   {...register('tanggalPasang')}
-                  className="w-full px-3 py-1.5 text-[12px] bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 rounded-none focus:outline-hidden focus:border-blue-600 dark:text-slate-100 font-bold"
+                  className="w-full px-3.5 py-2 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-xl focus:outline-hidden focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:text-slate-100 font-semibold"
                 />
               </div>
 
               {/* Paket Dropdown */}
               <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase">
+                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                   Paket <span className="text-rose-500">*</span>
                 </label>
                 <select
                   {...register('packageId')}
-                  className="w-full px-3 py-1.5 text-[12px] bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 rounded-none focus:outline-hidden focus:border-blue-600 dark:text-slate-100 font-bold"
+                  className="w-full px-3.5 py-2 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-xl focus:outline-hidden focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:text-slate-100 font-semibold"
                 >
                   {MASTER_PACKAGES.map((pkg) => (
                     <option key={pkg.id} value={pkg.id}>
@@ -224,13 +224,13 @@ export const CustomerFormModal: React.FC<CustomerFormModalProps> = ({
 
               {/* Periode Dropdown */}
               <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase">
+                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                   Periode Langganan <span className="text-rose-500">*</span>
                 </label>
                 <select
                   {...register('periode')}
                   disabled={isPromo277}
-                  className="w-full px-3 py-1.5 text-[12px] bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 rounded-none focus:outline-hidden focus:border-blue-600 dark:text-slate-100 font-bold disabled:bg-slate-100 dark:disabled:bg-slate-800 disabled:opacity-80 cursor-pointer disabled:cursor-not-allowed uppercase"
+                  className="w-full px-3.5 py-2 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-xl focus:outline-hidden focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:text-slate-100 font-semibold disabled:bg-slate-100 dark:disabled:bg-slate-800 disabled:opacity-80 cursor-pointer disabled:cursor-not-allowed"
                 >
                   {BILLING_PERIODS.filter((p) => !isPromo277 || p.value === 'Bulanan').map((p) => (
                     <option key={p.value} value={p.value}>
@@ -247,14 +247,14 @@ export const CustomerFormModal: React.FC<CustomerFormModalProps> = ({
 
               {/* Status */}
               <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase">
+                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                   Status <span className="text-rose-500">*</span>
                 </label>
                 <select
                   {...register('status')}
-                  className="w-full px-3 py-1.5 text-[12px] bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 rounded-none focus:outline-hidden focus:border-blue-600 dark:text-slate-100 font-bold uppercase"
+                  className="w-full px-3.5 py-2 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-xl focus:outline-hidden focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:text-slate-100 font-semibold"
                 >
-                  <option value="Aktif">Aktif (Masuk Revenue & Komisi)</option>
+                  <option value="Aktif">Aktif (Masuk Revenue &amp; Komisi)</option>
                   <option value="Refund">Refund (Pengurangan Revenue)</option>
                   <option value="Dismantle">Dismantle (Pengurangan Revenue)</option>
                 </select>
@@ -262,52 +262,52 @@ export const CustomerFormModal: React.FC<CustomerFormModalProps> = ({
 
               {/* Catatan */}
               <div className="md:col-span-2">
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1 uppercase">
+                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                   Catatan Tambahan
                 </label>
                 <input
                   type="text"
                   placeholder="Catatan pendaftaran / keterangan lokasi..."
                   {...register('catatan')}
-                  className="w-full px-3 py-1.5 text-[12px] bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 rounded-none focus:outline-hidden focus:border-blue-600 dark:text-slate-100"
+                  className="w-full px-3.5 py-2 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-xl focus:outline-hidden focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:text-slate-100"
                 />
               </div>
             </div>
 
             {/* AUTOMATIC CALCULATION LIVE PREVIEW */}
-            <div className="p-3.5 rounded-none bg-blue-50/70 dark:bg-blue-950/30 border-2 border-blue-200 dark:border-blue-900 text-[11px] space-y-2">
-              <div className="flex items-center justify-between text-blue-900 dark:text-blue-300 font-extrabold border-b pb-1.5 border-blue-200 dark:border-blue-900 uppercase">
+            <div className="p-4 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/70 text-[11px] space-y-2.5">
+              <div className="flex items-center justify-between text-blue-900 dark:text-blue-300 font-bold border-b pb-2 border-blue-200/70 dark:border-blue-900/70">
                 <span className="flex items-center gap-1.5">
                   <Calculator className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                   Kalkulasi Otomatis Sistem
                 </span>
-                <span className="text-[10px] bg-blue-200/80 dark:bg-blue-800 text-blue-900 dark:text-blue-200 px-1.5 py-0.5 rounded-none font-mono">
+                <span className="text-[10px] bg-blue-100 dark:bg-blue-900/70 text-blue-800 dark:text-blue-200 px-2 py-0.5 rounded-lg font-mono">
                   Dihitung Otomatis
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-slate-700 dark:text-slate-300">
-                <div>
-                  <span className="text-slate-500 dark:text-slate-400 block text-[10px] uppercase font-semibold">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-slate-700 dark:text-slate-300">
+                <div className="p-2 rounded-lg bg-white/70 dark:bg-slate-900/60 border border-blue-100 dark:border-slate-800">
+                  <span className="text-slate-500 dark:text-slate-400 block text-[10px] font-semibold">
                     Gross Contract
                   </span>
-                  <span className="font-bold text-slate-900 dark:text-slate-100">
+                  <span className="font-bold text-slate-900 dark:text-slate-100 font-mono">
                     {formatRupiah(liveCalculated.grossContract)}
                   </span>
                 </div>
-                <div>
-                  <span className="text-slate-500 dark:text-slate-400 block text-[10px] uppercase font-semibold">
+                <div className="p-2 rounded-lg bg-white/70 dark:bg-slate-900/60 border border-blue-100 dark:border-slate-800">
+                  <span className="text-slate-500 dark:text-slate-400 block text-[10px] font-semibold">
                     PPN (11%)
                   </span>
-                  <span className="font-bold text-slate-900 dark:text-slate-100">
+                  <span className="font-bold text-slate-900 dark:text-slate-100 font-mono">
                     {formatRupiah(liveCalculated.ppn)}
                   </span>
                 </div>
-                <div className="p-1.5 rounded-none bg-emerald-100 dark:bg-emerald-950/80 text-emerald-900 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
-                  <span className="text-emerald-800 dark:text-emerald-400 block text-[10px] font-bold uppercase">
+                <div className="p-2 rounded-lg bg-emerald-100/80 dark:bg-emerald-950/80 text-emerald-900 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70">
+                  <span className="text-emerald-800 dark:text-emerald-400 block text-[10px] font-bold">
                     Net Revenue
                   </span>
-                  <span className="font-black text-emerald-800 dark:text-emerald-300 text-[12px]">
+                  <span className="font-extrabold text-emerald-800 dark:text-emerald-300 text-xs font-mono">
                     {formatRupiah(liveCalculated.monthlyNetRevenue)}
                   </span>
                 </div>
@@ -315,17 +315,17 @@ export const CustomerFormModal: React.FC<CustomerFormModalProps> = ({
             </div>
 
             {/* Action buttons */}
-            <div className="flex items-center justify-end gap-2 pt-2 border-t-2 border-slate-200 dark:border-slate-800">
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200/80 dark:border-slate-800">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-3.5 py-1.5 text-[12px] font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-none border-2 border-slate-300 dark:border-slate-700 transition-colors uppercase cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
               >
                 Batal
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 text-[12px] font-extrabold bg-blue-600 hover:bg-blue-700 text-white rounded-none border-2 border-blue-700 transition-colors uppercase cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-sm shadow-blue-600/20 transition-colors cursor-pointer"
               >
                 <Save className="w-3.5 h-3.5" />
                 {initialData ? 'Simpan Perubahan' : 'Tambah Pelanggan'}

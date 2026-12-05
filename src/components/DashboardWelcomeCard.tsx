@@ -1,0 +1,181 @@
+import React, { useState, useEffect } from 'react';
+import { motion } from 'motion/react';
+import { Sparkles, Clock, Calendar, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { AttendanceRecord } from '../types/attendance';
+import { TIERS } from '../constants/tier';
+import { formatRupiah } from '../helpers/currency';
+
+interface DashboardWelcomeCardProps {
+  userName: string;
+  activeAttendance?: AttendanceRecord | null;
+  activeTierLevel?: number;
+  onOpenAbsensi: () => void;
+}
+
+const getIndonesiaTimeInfo = () => {
+  const now = new Date();
+  try {
+    const parts = new Intl.DateTimeFormat('id-ID', {
+      timeZone: 'Asia/Jakarta',
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).formatToParts(now);
+
+    const getPart = (type: string) => parts.find((p) => p.type === type)?.value || '';
+    const weekday = getPart('weekday');
+    const day = getPart('day');
+    const month = getPart('month');
+    const year = getPart('year');
+    const hourStr = getPart('hour');
+    const minuteStr = getPart('minute');
+    const hour = parseInt(hourStr, 10) % 24;
+
+    const greetingPeriod =
+      hour >= 4 && hour < 11
+        ? 'Selamat pagi'
+        : hour >= 11 && hour < 15
+        ? 'Selamat siang'
+        : hour >= 15 && hour < 18
+        ? 'Selamat sore'
+        : 'Selamat malam';
+
+    return {
+      dateLabel: `${weekday}, ${day} ${month} ${year}`,
+      timeLabel: `${String(hour).padStart(2, '0')}:${minuteStr} WIB`,
+      greetingPeriod,
+    };
+  } catch {
+    const hour = now.getHours();
+    const greetingPeriod =
+      hour >= 4 && hour < 11
+        ? 'Selamat pagi'
+        : hour >= 11 && hour < 15
+        ? 'Selamat siang'
+        : hour >= 15 && hour < 18
+        ? 'Selamat sore'
+        : 'Selamat malam';
+
+    return {
+      dateLabel: now.toLocaleDateString('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }),
+      timeLabel: `${String(hour).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`,
+      greetingPeriod,
+    };
+  }
+};
+
+export const DashboardWelcomeCard: React.FC<DashboardWelcomeCardProps> = ({
+  userName,
+  activeAttendance,
+  activeTierLevel = 0,
+  onOpenAbsensi,
+}) => {
+  const [timeInfo, setTimeInfo] = useState(() => getIndonesiaTimeInfo());
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTimeInfo(getIndonesiaTimeInfo());
+    }, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-blue-600/10 via-indigo-600/5 to-cyan-500/10 dark:from-blue-950/60 dark:via-indigo-950/40 dark:to-[#0F172A] border border-blue-200/80 dark:border-blue-800/60 shadow-xs"
+    >
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-blue-700 dark:text-blue-300 bg-white/80 dark:bg-blue-950/70 px-2.5 py-1 rounded-lg border border-blue-200/80 dark:border-blue-800/70">
+            <Calendar className="w-3.5 h-3.5" />
+            <span>
+              {timeInfo.dateLabel} &bull; {timeInfo.timeLabel}
+            </span>
+          </div>
+
+          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+            <span>Hai, {userName}</span>
+            <Sparkles className="w-5 h-5 text-amber-500 shrink-0" />
+          </h2>
+
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-medium">
+            {timeInfo.greetingPeriod}! Selamat datang di Cockpit Sales. Pantau progres revenue dan absensi kerja Anda hari ini.
+          </p>
+        </div>
+
+        {/* Quick Attendance Status / Shortcut */}
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {activeAttendance ? (
+            <button
+              type="button"
+              onClick={onOpenAbsensi}
+              className="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-950/80 border border-emerald-200/80 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-200 text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer"
+            >
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
+              </span>
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <span>Check In: {activeAttendance.checkInTime}</span>
+              <ArrowRight className="w-3.5 h-3.5 opacity-75" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenAbsensi}
+              className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs shadow-blue-600/20 flex items-center gap-2 transition-all cursor-pointer"
+            >
+              <Clock className="w-4 h-4" />
+              <span>Absensi / Check In</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Compact Tier 1-3 Commission Summary */}
+      <div className="mt-3.5 pt-3 border-t border-blue-200/60 dark:border-blue-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider shrink-0">
+          Ketentuan Komisi
+        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          {TIERS.filter((t) => t.level !== 0).map((tier) => {
+            const isCurrent = activeTierLevel === tier.level;
+            const isReached = activeTierLevel >= tier.level;
+
+            return (
+              <div
+                key={tier.level}
+                className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-xl border text-[11px] transition-colors ${
+                  isCurrent
+                    ? 'bg-amber-100/90 dark:bg-amber-950/70 border-amber-300 dark:border-amber-600 text-amber-950 dark:text-amber-200 font-bold'
+                    : isReached
+                    ? 'bg-amber-50/70 dark:bg-amber-950/35 border-amber-200/80 dark:border-amber-800/60 text-amber-900 dark:text-amber-300'
+                    : 'bg-white/75 dark:bg-slate-900/70 border-slate-200/80 dark:border-slate-700/70 text-slate-700 dark:text-slate-200'
+                }`}
+              >
+                <span className="font-bold">{tier.name}</span>
+                <span className="font-mono font-semibold text-slate-600 dark:text-slate-300">
+                  {formatRupiah(tier.minRevenue)}
+                </span>
+                <span className="font-extrabold font-mono text-blue-600 dark:text-blue-400">
+                  {tier.inc1Percent}%
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </motion.div>
+  );
+};

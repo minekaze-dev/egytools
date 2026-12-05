@@ -259,11 +259,17 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
       {
         id: 'no',
         header: 'No',
-        cell: (info) => (
-          <span className="text-slate-400 font-mono text-[11px]">
-            {info.row.index + 1}
-          </span>
-        ),
+        cell: (info) => {
+          const { pageIndex, pageSize } = info.table.getState().pagination;
+          const visibleRows = info.table.getRowModel().rows;
+          const rowPos = visibleRows.findIndex((r) => r.id === info.row.id);
+          const displayNo = pageIndex * pageSize + (rowPos >= 0 ? rowPos : 0) + 1;
+          return (
+            <span className="text-slate-400 font-mono text-[11px]">
+              {displayNo}
+            </span>
+          );
+        },
       },
       {
         accessorKey: 'namaPelanggan',
@@ -329,7 +335,7 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
         accessorKey: 'periode',
         header: 'Periode',
         cell: (info) => (
-          <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-medium whitespace-nowrap">
+          <span className="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-semibold whitespace-nowrap">
             {info.getValue() as string}
           </span>
         ),
@@ -394,7 +400,7 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
           </button>
         ),
         cell: (info) => (
-          <div className="text-right font-bold text-blue-700 dark:text-blue-300 bg-blue-50/80 dark:bg-blue-950/60 px-1.5 py-0.5 rounded border border-blue-200/60 dark:border-blue-900/40">
+          <div className="text-right font-mono font-bold text-blue-700 dark:text-blue-300 bg-blue-50/80 dark:bg-blue-950/60 px-2 py-0.5 rounded-lg border border-blue-200/60 dark:border-blue-900/40">
             {formatRupiah(info.getValue() as number)}
           </div>
         ),
@@ -434,21 +440,21 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
             <button
               onClick={() => onView(info.row.original)}
               title="Lihat Detail"
-              className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-blue-600 transition-colors"
+              className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-blue-600 transition-colors cursor-pointer"
             >
               <Eye className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => onEdit(info.row.original)}
               title="Edit Data"
-              className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-amber-600 transition-colors"
+              className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-amber-600 transition-colors cursor-pointer"
             >
               <Edit3 className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => onDelete(info.row.original.id)}
               title="Hapus"
-              className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-rose-600 transition-colors"
+              className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-rose-600 transition-colors cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -542,19 +548,19 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
       {/* Cards Summary Above Table: Total SA & Tier + Total Estimasi Komisi */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Card 1: Total SA & Tier (Otomatis Berubah) */}
-        <div className="p-4 bg-white dark:bg-[#0F172A] border-2 border-slate-200 dark:border-slate-800 rounded-none shadow-xs flex flex-col justify-between space-y-3">
-          <div className="flex items-center justify-between pb-2.5 border-b-2 border-slate-200 dark:border-slate-800">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 rounded-none">
+        <div className="p-4 sm:p-5 bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800/80 rounded-2xl shadow-xs flex flex-col justify-between space-y-3">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800/80">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200/80 dark:border-blue-800/60 rounded-xl">
                 <UserCheck className="w-5 h-5" />
               </div>
               <div>
-                <span className="text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wide block">
-                  Total SA & Sales Tier
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">
+                  Total SA &amp; Sales Tier
                 </span>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <span className="text-xl font-black text-slate-900 dark:text-white leading-none">
-                    {activeClosingCount} <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase">SA Aktif</span>
+                  <span className="text-xl font-bold font-mono text-slate-900 dark:text-white leading-none">
+                    {activeClosingCount} <span className="text-xs font-semibold font-sans text-slate-500 dark:text-slate-400">SA Aktif</span>
                   </span>
                 </div>
               </div>
@@ -562,26 +568,26 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
 
             {/* Auto-updating Tier Badge */}
             <div className="flex flex-col items-end">
-              <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase mb-0.5">
-                TIER OTOMATIS
+              <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">
+                Tier Otomatis
               </span>
-              <span className="px-2.5 py-1 bg-blue-600 dark:bg-blue-500 text-white text-xs font-black rounded-none border-2 border-blue-700 dark:border-blue-400 uppercase flex items-center gap-1.5 shadow-xs">
+              <span className="px-3 py-1 bg-blue-600 dark:bg-blue-500 text-white text-xs font-bold rounded-xl border border-blue-500/40 flex items-center gap-1.5 shadow-xs">
                 <Trophy className="w-3.5 h-3.5 fill-current text-amber-300" />
                 {currentTier.name} ({currentTier.inc1Percent}%)
               </span>
             </div>
           </div>
 
-          <div className="text-[11px] font-bold text-slate-600 dark:text-slate-400 flex flex-wrap items-center justify-between gap-1">
+          <div className="text-[11px] font-medium text-slate-600 dark:text-slate-400 flex flex-wrap items-center justify-between gap-1">
             <span>
-              Net Rev: <strong className="text-slate-900 dark:text-slate-100">{formatRupiah(activeNetRevenue)}</strong>
+              Net Rev: <strong className="font-mono text-slate-900 dark:text-slate-100">{formatRupiah(activeNetRevenue)}</strong>
             </span>
             {isMaxTier ? (
-              <span className="text-emerald-600 dark:text-emerald-400 font-extrabold uppercase">
+              <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
                 ★ Tier Maksimal (Tier 3)
               </span>
             ) : (
-              <span className="text-amber-600 dark:text-amber-400 font-extrabold uppercase">
+              <span className="text-amber-600 dark:text-amber-400 font-semibold">
                 {closingNeeded > 0 ? `Butuh +${closingNeeded} SA` : ''} {revenueNeeded > 0 ? `& +${formatRupiah(revenueNeeded)}` : ''} ke {nextTier?.name}
               </span>
             )}
@@ -589,32 +595,32 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
         </div>
 
         {/* Card 2: Total Estimasi Komisi */}
-        <div className="p-4 bg-white dark:bg-[#0F172A] border-2 border-slate-200 dark:border-slate-800 rounded-none shadow-xs flex flex-col justify-between space-y-3">
-          <div className="flex items-center justify-between pb-2.5 border-b-2 border-slate-200 dark:border-slate-800">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 rounded-none">
+        <div className="p-4 sm:p-5 bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800/80 rounded-2xl shadow-xs flex flex-col justify-between space-y-3">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800/80">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-800/60 rounded-xl">
                 <Coins className="w-5 h-5" />
               </div>
               <div>
-                <span className="text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wide block">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">
                   Total Estimasi Komisi
                 </span>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <span className="text-xl font-black text-emerald-600 dark:text-emerald-400 leading-none">
+                  <span className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400 leading-none">
                     {formatRupiah(totalKomisiEstimasi)}
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="px-2.5 py-1 bg-emerald-100/80 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border-2 border-emerald-300 dark:border-emerald-800 text-[11px] font-extrabold uppercase">
+            <div className="px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 text-[11px] font-semibold">
               {currentTier.inc1Percent}% dari Net Revenue
             </div>
           </div>
 
-          <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center justify-between">
-            <span>Kalkulasi Komisi Sales berdasarkan Tier {currentTier.name} ({currentTier.inc1Percent}%)</span>
-            <span className="text-slate-700 dark:text-slate-300 font-extrabold uppercase">
+          <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between gap-2">
+            <span>Kalkulasi komisi berdasarkan {currentTier.name} ({currentTier.inc1Percent}%)</span>
+            <span className="text-slate-700 dark:text-slate-300 font-semibold font-mono shrink-0">
               {filteredData.length} Total Data
             </span>
           </div>
@@ -622,22 +628,22 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
       </div>
 
       {/* Main Table Container */}
-      <div className="bg-white dark:bg-[#0F172A] border-2 border-slate-200 dark:border-slate-800 rounded-none shadow-xs p-5 space-y-4">
+      <div className="bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800/80 rounded-2xl shadow-xs p-4 sm:p-5 space-y-4">
         {/* Table Toolbar */}
         <div className="flex flex-col sm:flex-row items-start justify-between gap-3 text-xs sm:text-sm">
           {/* Left: Total records badge & Rows per page selector */}
           <div className="flex items-center gap-2 w-full sm:w-auto shrink-0 flex-nowrap">
-            <span className="h-9 text-xs sm:text-sm font-extrabold text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-3 rounded-none border-2 border-slate-300 dark:border-slate-700 uppercase tracking-wide whitespace-nowrap shrink-0 inline-flex items-center">
+            <span className="h-9 text-xs font-semibold text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-slate-800/90 px-3 rounded-xl border border-slate-200/80 dark:border-slate-700/80 whitespace-nowrap shrink-0 inline-flex items-center">
               {filteredData.length} Data Revenue
             </span>
 
             {/* Page size dropdown (10, 50, 100) */}
-            <div className="h-9 flex items-center gap-1.5 bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 rounded-none px-2.5 whitespace-nowrap shrink-0">
-              <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase hidden sm:inline whitespace-nowrap">Baris:</span>
+            <div className="h-9 flex items-center gap-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-xl px-2.5 whitespace-nowrap shrink-0">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 hidden sm:inline whitespace-nowrap">Baris:</span>
               <select
                 value={table.getState().pagination.pageSize}
                 onChange={(e) => table.setPageSize(Number(e.target.value))}
-                className="bg-transparent text-xs sm:text-sm text-slate-700 dark:text-slate-300 focus:outline-hidden cursor-pointer font-bold uppercase whitespace-nowrap"
+                className="bg-transparent text-xs text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer font-semibold whitespace-nowrap"
               >
                 <option value={10}>10 Data</option>
                 <option value={50}>50 Data</option>
@@ -647,7 +653,7 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
           </div>
 
           {/* Right: Search, Month Filter, Status Filter, Export, Quick Add & Add Button */}
-          <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
             {/* Search Box */}
             <div className="relative flex-1 sm:flex-initial h-9">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -656,34 +662,34 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
                 placeholder="Cari pelanggan / ID..."
                 value={globalFilter ?? ''}
                 onChange={(e) => setGlobalFilter(e.target.value)}
-                className="h-9 w-full sm:w-52 pl-9 pr-3 text-xs sm:text-sm bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 rounded-none focus:outline-hidden focus:border-blue-600 dark:text-slate-200 font-medium"
+                className="h-9 w-full sm:w-52 pl-9 pr-3 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-xl focus:outline-hidden focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:text-slate-200 font-medium transition-all"
               />
             </div>
 
             {/* Sort Selector Dropdown */}
-            <div className="h-9 flex items-center gap-1.5 bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 rounded-none px-3">
-              <ArrowUpDown className="w-4 h-4 text-blue-500" />
+            <div className="h-9 flex items-center gap-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-xl px-3">
+              <ArrowUpDown className="w-3.5 h-3.5 text-blue-500 shrink-0" />
               <select
                 value={sortValue}
                 onChange={(e) => handleSortSelectChange(e.target.value)}
-                className="bg-transparent text-xs sm:text-sm text-slate-700 dark:text-slate-300 focus:outline-hidden cursor-pointer font-bold uppercase"
+                className="bg-transparent text-xs text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer font-semibold"
               >
-                <option value="tanggalPasang_desc">Urutan: Tgl Aktif (Awal di Bawah)</option>
-                <option value="tanggalPasang_asc">Urutan: Tgl Aktif (Awal di Atas)</option>
-                <option value="packagePrice_asc">Urutan: Paket (Kecil ke Besar)</option>
-                <option value="packagePrice_desc">Urutan: Paket (Besar ke Kecil)</option>
-                <option value="namaPelanggan_asc">Urutan: Nama (A - Z)</option>
-                <option value="namaPelanggan_desc">Urutan: Nama (Z - A)</option>
+                <option value="tanggalPasang_desc">Tgl Aktif (Terbaru)</option>
+                <option value="tanggalPasang_asc">Tgl Aktif (Terlama)</option>
+                <option value="packagePrice_asc">Paket (Termurah)</option>
+                <option value="packagePrice_desc">Paket (Termahal)</option>
+                <option value="namaPelanggan_asc">Nama (A - Z)</option>
+                <option value="namaPelanggan_desc">Nama (Z - A)</option>
               </select>
             </div>
 
             {/* Filter Month Dropdown */}
-            <div className="h-9 flex items-center gap-1.5 bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 rounded-none px-3">
-              <Calendar className="w-4 h-4 text-slate-400" />
+            <div className="h-9 flex items-center gap-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-xl px-3">
+              <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               <select
                 value={monthFilter}
                 onChange={(e) => setMonthFilter(e.target.value)}
-                className="bg-transparent text-xs sm:text-sm text-slate-700 dark:text-slate-300 focus:outline-hidden cursor-pointer font-bold uppercase"
+                className="bg-transparent text-xs text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer font-semibold"
               >
                 <option value="ALL">Semua Bulan</option>
                 <option value="CURRENT">
@@ -698,12 +704,12 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
             </div>
 
             {/* Filter Status Dropdown */}
-            <div className="h-9 flex items-center gap-1.5 bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 rounded-none px-3">
-              <Filter className="w-4 h-4 text-slate-400" />
+            <div className="h-9 flex items-center gap-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-xl px-3">
+              <Filter className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="bg-transparent text-xs sm:text-sm text-slate-700 dark:text-slate-300 focus:outline-hidden cursor-pointer font-bold uppercase"
+                className="bg-transparent text-xs text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer font-semibold"
               >
                 <option value="ALL">Semua Status</option>
                 <option value="Aktif">Aktif</option>
@@ -721,11 +727,11 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
                 }
                 setIsMonthModalOpen(true);
               }}
-              className="h-9 inline-flex items-center gap-1.5 px-3.5 text-xs sm:text-sm font-bold bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-indigo-800 dark:text-indigo-300 border-2 border-indigo-300 dark:border-indigo-800 rounded-none transition-all cursor-pointer shrink-0 uppercase"
+              className="h-9 inline-flex items-center gap-1.5 px-3 text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 rounded-xl transition-all cursor-pointer shrink-0"
               title={isLoggedIn ? "Buat atau pilih tabel untuk bulan yang terlewat" : "Fitur Terkunci (Khusus Akun Login)"}
             >
-              <PlusCircle className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-              <span>+ Buat / Pilih Bulan Terlewat</span>
+              <PlusCircle className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+              <span>Bulan Terlewat</span>
               {!isLoggedIn && <Lock className="w-3.5 h-3.5 text-amber-500 ml-0.5 shrink-0" />}
             </button>
 
@@ -738,10 +744,10 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
                 }
                 handleExportCSV();
               }}
-              className="h-9 inline-flex items-center gap-1.5 px-3 text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-none border-2 border-slate-300 dark:border-slate-700 transition-colors cursor-pointer uppercase"
+              className="h-9 inline-flex items-center gap-1.5 px-3 text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl border border-slate-200/80 dark:border-slate-700/80 transition-colors cursor-pointer"
               title={isLoggedIn ? "Export data ke CSV" : "Fitur Terkunci (Khusus Akun Login)"}
             >
-              <Download className="w-4 h-4" />
+              <Download className="w-3.5 h-3.5" />
               Export
               {!isLoggedIn && <Lock className="w-3.5 h-3.5 text-amber-500 ml-0.5 shrink-0" />}
             </button>
@@ -755,36 +761,36 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
                 }
                 onQuickAddClick();
               }}
-              className="h-9 inline-flex items-center gap-1.5 px-3.5 text-xs sm:text-sm font-extrabold bg-amber-500 hover:bg-amber-600 text-white rounded-none border-2 border-amber-600 transition-colors shrink-0 cursor-pointer uppercase"
+              className="h-9 inline-flex items-center gap-1.5 px-3.5 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white rounded-xl shadow-xs transition-colors shrink-0 cursor-pointer"
               title={isLoggedIn ? "Pembuatan cepat multiple data" : "Fitur Terkunci (Khusus Akun Login)"}
             >
-              <Zap className="w-4 h-4 fill-current" />
+              <Zap className="w-3.5 h-3.5 fill-current" />
               Quick Add
-              {!isLoggedIn && <Lock className="w-3.5 h-3.5 text-amber-200 ml-0.5 shrink-0" />}
+              {!isLoggedIn && <Lock className="w-3.5 h-3.5 text-amber-100 ml-0.5 shrink-0" />}
             </button>
 
             {/* Add Customer Button */}
             <button
               onClick={onAddClick}
-              className="h-9 inline-flex items-center gap-1.5 px-3.5 text-xs sm:text-sm font-extrabold bg-blue-600 hover:bg-blue-700 text-white rounded-none border-2 border-blue-700 transition-colors shrink-0 cursor-pointer uppercase"
+              className="h-9 inline-flex items-center gap-1.5 px-3.5 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-xs transition-colors shrink-0 cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-3.5 h-3.5" />
               Tambah Data
             </button>
           </div>
         </div>
 
         {/* Responsive Table Wrapper */}
-        <div className="overflow-x-auto border-2 border-slate-200 dark:border-slate-800 rounded-none bg-white dark:bg-[#0F172A]">
+        <div className="overflow-x-auto border border-slate-200/80 dark:border-slate-800/80 rounded-xl bg-white dark:bg-[#0F172A]">
           <table className="w-full text-left text-xs sm:text-sm border-collapse">
             {/* Sticky Header */}
-            <thead className="bg-slate-100/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-200 font-bold border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10">
+            <thead className="bg-slate-50/95 dark:bg-slate-900/95 text-slate-700 dark:text-slate-300 font-semibold border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10">
               {table.getHeaderGroups().map((headerGroup) => (
-                <tr key={headerGroup.id} className="h-[40px]">
+                <tr key={headerGroup.id} className="h-[42px]">
                   {headerGroup.headers.map((header) => (
                     <th
                       key={header.id}
-                      className="px-2.5 py-2 whitespace-nowrap text-xs sm:text-sm font-bold border-r border-slate-200/60 dark:border-slate-800/60 last:border-r-0"
+                      className="px-2.5 py-2 whitespace-nowrap text-xs font-semibold border-r border-slate-200/50 dark:border-slate-800/50 last:border-r-0"
                     >
                       {header.isPlaceholder
                         ? null
@@ -803,12 +809,12 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
                 table.getRowModel().rows.map((row) => (
                   <tr
                     key={row.id}
-                    className="h-[40px] hover:bg-slate-100/70 dark:hover:bg-slate-800/40 transition-colors"
+                    className="h-[42px] hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition-colors"
                   >
                     {row.getVisibleCells().map((cell) => (
                       <td
                         key={cell.id}
-                        className="px-2.5 py-2 whitespace-nowrap border-r border-slate-200/50 dark:border-slate-800/40 last:border-r-0"
+                        className="px-2.5 py-2 whitespace-nowrap border-r border-slate-200/40 dark:border-slate-800/40 last:border-r-0"
                       >
                         {flexRender(
                           cell.column.columnDef.cell,
@@ -825,11 +831,11 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
                     className="text-center py-12 px-4 text-slate-400 dark:text-slate-500 text-xs sm:text-sm"
                   >
                     <div className="max-w-md mx-auto space-y-3">
-                      <div className="w-12 h-12 rounded-none bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto border-2 border-indigo-500/20">
+                      <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto border border-indigo-500/20">
                         <CalendarDays className="w-6 h-6" />
                       </div>
                       <div>
-                        <h4 className="font-extrabold text-slate-800 dark:text-slate-200 text-sm sm:text-base uppercase">
+                        <h4 className="font-bold text-slate-800 dark:text-slate-200 text-sm sm:text-base">
                           Tabel Revenue {monthFilter !== 'ALL' ? MONTH_NAMES[parseInt(monthFilter, 10)] || '' : ''} {yearFilter !== 'ALL' ? yearFilter : ''} Masih Kosong
                         </h4>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -848,7 +854,7 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
                               onAddClick();
                             }
                           }}
-                          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm rounded-none border-2 border-blue-700 transition-all flex items-center gap-1.5 cursor-pointer uppercase"
+                          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
                         >
                           <Plus className="w-4 h-4" />
                           <span>Tambah Data di Bulan Ini</span>
@@ -858,7 +864,7 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
                             setMonthFilter('ALL');
                             setYearFilter('ALL');
                           }}
-                          className="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-800 dark:text-slate-200 font-extrabold text-xs sm:text-sm rounded-none border-2 border-slate-300 dark:border-slate-700 transition-all cursor-pointer uppercase"
+                          className="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 transition-all cursor-pointer"
                         >
                           Tampilkan Semua Bulan
                         </button>
@@ -870,27 +876,27 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
             </tbody>
 
             {/* MANDATORY TOTAL ROW AT BOTTOM */}
-            <tfoot className="bg-slate-200/80 dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-bold border-t-2 border-slate-300 dark:border-slate-700 text-xs sm:text-sm">
-              <tr className="h-[40px]">
-                <td colSpan={7} className="px-2.5 py-2 text-right font-extrabold uppercase tracking-wide text-slate-900 dark:text-slate-100">
-                  TOTAL KESELURUHAN:
+            <tfoot className="bg-slate-100/90 dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-bold border-t border-slate-200 dark:border-slate-700 text-xs sm:text-sm">
+              <tr className="h-[42px]">
+                <td colSpan={7} className="px-2.5 py-2 text-right font-bold uppercase tracking-wide text-xs text-slate-700 dark:text-slate-200">
+                  Total Keseluruhan:
                 </td>
-                <td className="px-2.5 py-2 text-right text-slate-900 dark:text-slate-100 font-bold">
+                <td className="px-2.5 py-2 text-right font-mono text-slate-900 dark:text-slate-100 font-bold">
                   {formatRupiah(totals.gross)}
                 </td>
-                <td className="px-2.5 py-2 text-right text-slate-600 dark:text-slate-400">
+                <td className="px-2.5 py-2 text-right font-mono text-slate-600 dark:text-slate-400">
                   {formatRupiah(totals.ppn)}
                 </td>
-                <td className="px-2.5 py-2 text-right text-blue-800 dark:text-blue-300 bg-blue-100/80 dark:bg-blue-950/80 font-extrabold">
+                <td className="px-2.5 py-2 text-right font-mono text-blue-800 dark:text-blue-300 bg-blue-100/70 dark:bg-blue-950/80 font-bold">
                   {formatRupiah(totals.monthlyNetRevenue)}
                 </td>
-                <td className="px-2.5 py-2 text-right text-amber-800 dark:text-amber-300 font-extrabold">
+                <td className="px-2.5 py-2 text-right font-mono text-amber-800 dark:text-amber-300 font-bold">
                   {formatRupiah(totals.insentif25)}
                 </td>
-                <td className="px-2.5 py-2 text-right text-indigo-800 dark:text-indigo-300 font-extrabold">
+                <td className="px-2.5 py-2 text-right font-mono text-indigo-800 dark:text-indigo-300 font-bold">
                   {formatRupiah(totals.insentif30)}
                 </td>
-                <td className="px-2.5 py-2 text-right text-emerald-800 dark:text-emerald-300 font-extrabold">
+                <td className="px-2.5 py-2 text-right font-mono text-emerald-800 dark:text-emerald-300 font-bold">
                   {formatRupiah(totals.insentif35)}
                 </td>
                 <td className="px-2.5 py-2"></td>
@@ -931,7 +937,7 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
             <select
               value={table.getState().pagination.pageSize}
               onChange={(e) => table.setPageSize(Number(e.target.value))}
-              className="px-2 py-1 bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold focus:outline-hidden cursor-pointer uppercase text-[11px]"
+              className="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 font-semibold focus:outline-hidden cursor-pointer text-[11px]"
             >
               <option value={10}>10 Data</option>
               <option value={50}>50 Data</option>
@@ -943,7 +949,7 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
             <button
               onClick={() => table.previousPage()}
               disabled={!table.getCanPreviousPage()}
-              className="p-1.5 rounded-none border-2 border-slate-300 dark:border-slate-700 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
@@ -954,7 +960,7 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
             <button
               onClick={() => table.nextPage()}
               disabled={!table.getCanNextPage()}
-              className="p-1.5 rounded-none border-2 border-slate-300 dark:border-slate-700 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
@@ -964,15 +970,15 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
 
       {/* Modal: Buat / Pilih Bulan Terlewat */}
       {isMonthModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-[#0F172A] border-2 border-slate-200 dark:border-slate-800 rounded-none max-w-md w-full shadow-2xl overflow-hidden">
-            <div className="px-5 py-4 border-b-2 border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900/50">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-none bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
                   <CalendarDays className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-slate-900 dark:text-slate-100 text-sm uppercase">
+                  <h3 className="font-bold text-slate-900 dark:text-slate-100 text-sm">
                     Buat / Pilih Bulan Terlewat
                   </h3>
                   <p className="text-[11px] text-slate-500">
@@ -982,7 +988,7 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
               </div>
               <button
                 onClick={() => setIsMonthModalOpen(false)}
-                className="p-1.5 rounded-none text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer border border-slate-200 dark:border-slate-800"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -990,13 +996,13 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
 
             <div className="p-5 space-y-4 text-xs">
               <div className="space-y-1.5">
-                <label className="font-bold text-slate-700 dark:text-slate-300 block uppercase">
-                  Pilih Bulan Terlewat:
+                <label className="font-semibold text-slate-700 dark:text-slate-300 block">
+                  Pilih Bulan Terlewat
                 </label>
                 <select
                   value={modalSelectedMonth}
                   onChange={(e) => setModalSelectedMonth(e.target.value)}
-                  className="w-full px-3 py-2 rounded-none border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-bold focus:outline-none focus:border-blue-600 uppercase"
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-semibold focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                 >
                   {MONTH_NAMES.map((m, idx) => (
                     <option key={idx} value={idx.toString()}>
@@ -1007,13 +1013,13 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
               </div>
 
               <div className="space-y-1.5">
-                <label className="font-bold text-slate-700 dark:text-slate-300 block uppercase">
-                  Pilih Tahun:
+                <label className="font-semibold text-slate-700 dark:text-slate-300 block">
+                  Pilih Tahun
                 </label>
                 <select
                   value={modalSelectedYear}
                   onChange={(e) => setModalSelectedYear(e.target.value)}
-                  className="w-full px-3 py-2 rounded-none border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-bold focus:outline-none focus:border-blue-600 uppercase"
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-semibold focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                 >
                   {['2024', '2025', '2026', '2027', '2028'].map((y) => (
                     <option key={y} value={y}>
@@ -1023,15 +1029,15 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
                 </select>
               </div>
 
-              <div className="p-3 rounded-none bg-blue-50 dark:bg-blue-950/30 border-2 border-blue-200 dark:border-blue-900 text-blue-800 dark:text-blue-300 text-[11px] leading-relaxed">
+              <div className="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/60 text-blue-800 dark:text-blue-300 text-[11px] leading-relaxed">
                 Akan menampilkan tabel revenue khusus bulan <strong>{MONTH_NAMES[parseInt(modalSelectedMonth, 10)]} {modalSelectedYear}</strong>. Jika belum ada transaksi di bulan tersebut, Anda dapat langsung menambahkannya.
               </div>
             </div>
 
-            <div className="px-5 py-3 border-t-2 border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex items-center justify-end gap-2">
+            <div className="px-5 py-3.5 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 flex items-center justify-end gap-2">
               <button
                 onClick={() => setIsMonthModalOpen(false)}
-                className="px-3.5 py-2 text-[12px] font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-none border border-slate-300 dark:border-slate-700 cursor-pointer uppercase"
+                className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer transition-colors"
               >
                 Batal
               </button>
@@ -1041,7 +1047,7 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
                   setYearFilter(modalSelectedYear);
                   setIsMonthModalOpen(false);
                 }}
-                className="px-4 py-2 text-[12px] font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-none border-2 border-blue-700 transition-all cursor-pointer uppercase"
+                className="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-xs transition-all cursor-pointer"
               >
                 Buka / Buat Tabel Bulan Ini
               </button>
@@ -1052,49 +1058,49 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
 
       {/* Guest Lock Feature Notice Modal */}
       {guestLockFeature && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in zoom-in-95 duration-200">
-          <div className="bg-white dark:bg-[#0F172A] border-4 border-amber-500 rounded-none max-w-md w-full shadow-2xl p-5 space-y-4 text-xs font-sans">
-            <div className="flex items-start justify-between pb-3 border-b-2 border-slate-200 dark:border-slate-800">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white dark:bg-[#0F172A] border border-amber-300 dark:border-amber-700/80 rounded-2xl max-w-md w-full shadow-2xl p-5 space-y-4 text-xs font-sans">
+            <div className="flex items-start justify-between pb-3 border-b border-slate-200/80 dark:border-slate-800">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-amber-500 text-slate-950 font-black border-2 border-amber-600">
-                  <Lock className="w-6 h-6 stroke-[2.5]" />
+                <div className="p-2.5 rounded-xl bg-amber-500 text-white font-bold shadow-xs">
+                  <Lock className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-black text-slate-900 dark:text-white text-sm uppercase tracking-tight">
-                    Fitur Terkunci (Mode Tamu)
+                  <h3 className="font-bold text-slate-900 dark:text-white text-sm tracking-tight">
+                    Fitur Terkunci
                   </h3>
-                  <span className="text-[10px] bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 px-1.5 py-0.5 font-extrabold uppercase border border-amber-300 dark:border-amber-800 inline-block mt-0.5">
+                  <span className="text-[10px] rounded-lg bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 px-2 py-0.5 font-semibold border border-amber-200 dark:border-amber-800/60 inline-block mt-1">
                     Khusus Akun Terdaftar
                   </span>
                 </div>
               </div>
               <button
                 onClick={() => setGuestLockFeature(null)}
-                className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer border border-slate-300 dark:border-slate-700"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="space-y-3">
-              <p className="text-slate-700 dark:text-slate-200 font-bold leading-relaxed text-xs">
-                Fitur <strong className="text-blue-600 dark:text-blue-400 underline">{guestLockFeature}</strong> saat ini dikunci untuk pengguna Mode Tamu (Guest).
+              <p className="text-slate-700 dark:text-slate-200 font-medium leading-relaxed text-xs">
+                Fitur <strong className="text-blue-600 dark:text-blue-400">{guestLockFeature}</strong> memerlukan akun terdaftar agar data dapat tersimpan dengan aman.
               </p>
 
-              <div className="p-3 bg-amber-50 dark:bg-amber-950/40 border-2 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200 leading-relaxed font-medium">
+              <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 leading-relaxed font-medium">
                 <strong>Mengapa Perlu Login / Buat Akun?</strong>
                 <ul className="list-disc list-inside mt-1 space-y-0.5 text-[11px]">
                   <li>Akses fitur lengkap (Buat bulan terlewat, Quick Add, Export CSV).</li>
-                  <li>Data otomatis tersimpan aman & ter-sinkronisasi di Cloud.</li>
+                  <li>Data otomatis tersimpan aman &amp; ter-sinkronisasi di Cloud.</li>
                   <li>Akses dari HP atau laptop mana saja tanpa risau data terhapus.</li>
                 </ul>
               </div>
             </div>
 
-            <div className="pt-2 flex flex-col sm:flex-row gap-2 border-t-2 border-slate-200 dark:border-slate-800">
+            <div className="pt-2 flex flex-col sm:flex-row gap-2 border-t border-slate-200/80 dark:border-slate-800">
               <button
                 onClick={() => setGuestLockFeature(null)}
-                className="flex-1 py-2 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-extrabold uppercase text-xs border-2 border-slate-300 dark:border-slate-700 cursor-pointer"
+                className="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs border border-slate-200 dark:border-slate-700 cursor-pointer transition-colors"
               >
                 Batal
               </button>
@@ -1103,7 +1109,7 @@ export const RevenueTable: React.FC<RevenueTableProps> = ({
                   setGuestLockFeature(null);
                   if (onOpenAuth) onOpenAuth();
                 }}
-                className="flex-1 py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white font-black uppercase text-xs border-2 border-blue-700 transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-md"
+                className="flex-1 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
               >
                 <UserPlus className="w-4 h-4" />
                 <span>Login / Daftar</span>

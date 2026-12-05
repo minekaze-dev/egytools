@@ -53,10 +53,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   user,
   currentName,
   monthlyTargetSa,
-  uiStyle = 'klasik',
+  uiStyle = 'modern',
   theme = 'light',
   onChangeTheme,
-  showLeadsMenu = false,
+  showLeadsMenu = true,
   showFollowUpMenu = false,
   onSaveSettings,
   onOpenSqlModal,
@@ -274,31 +274,31 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   };
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto p-2 sm:p-4 animate-in fade-in duration-300">
+    <div className="space-y-5 max-w-4xl mx-auto p-1 sm:p-3 animate-in fade-in duration-300">
       {/* View Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white dark:bg-[#0F172A] border-2 border-slate-200 dark:border-slate-800 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800/80 shadow-xs">
         <div className="flex items-center gap-3.5">
-          <div className="p-3 bg-blue-600 text-white rounded-none border-2 border-blue-700">
+          <div className="p-3 bg-blue-600 text-white rounded-xl shadow-xs">
             <Settings className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white uppercase tracking-wide">
-              Pengaturan Sistem & Profil
+            <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">
+              Pengaturan Sistem &amp; Profil
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
-              Atur profil pengguna dan target bulanan Sales Active (SA) untuk dashboard.
+              Atur profil pengguna, tema tampilan, dan target bulanan Sales Active (SA) untuk dashboard.
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           {user ? (
-            <span className="px-3 py-1 bg-emerald-50 dark:bg-emerald-950/60 border-2 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 font-extrabold text-xs flex items-center gap-1.5 uppercase">
+            <span className="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 font-bold text-xs flex items-center gap-1.5">
               <Cloud className="w-3.5 h-3.5 text-emerald-500" />
               Cloud Synchronized
             </span>
           ) : (
-            <span className="px-3 py-1 bg-amber-50 dark:bg-amber-950/60 border-2 border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300 font-extrabold text-xs flex items-center gap-1.5 uppercase">
+            <span className="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800/70 text-amber-700 dark:text-amber-300 font-bold text-xs flex items-center gap-1.5">
               <Cloud className="w-3.5 h-3.5 text-amber-500" />
               Mode Tamu (Local)
             </span>
@@ -310,24 +310,24 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       {user && isPasswordRecovery && (
         <form
           onSubmit={handleRecoveryPasswordSubmit}
-          className="p-5 bg-white dark:bg-[#0F172A] border-2 border-amber-400 dark:border-amber-600 space-y-4 shadow-md animate-in slide-in-from-top-2 duration-300"
+          className="p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-amber-300 dark:border-amber-600/80 space-y-4 shadow-md animate-in slide-in-from-top-2 duration-300"
         >
-          <div className="flex items-center gap-2.5 pb-3 border-b-2 border-amber-100 dark:border-amber-900/60">
-            <div className="p-2 bg-amber-500 text-white border border-amber-600">
+          <div className="flex items-center gap-3 pb-3 border-b border-amber-100 dark:border-amber-900/60">
+            <div className="p-2 rounded-xl bg-amber-500 text-white shadow-xs">
               <KeyRound className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wide">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-white">
                 Buat Password Baru
               </h2>
-              <p className="text-[11px] text-amber-700 dark:text-amber-300 font-semibold mt-0.5">
+              <p className="text-[11px] text-amber-700 dark:text-amber-300 font-medium mt-0.5">
                 Anda masuk melalui tautan Lupa Password. Silakan buat password baru untuk akun Anda.
               </p>
             </div>
           </div>
 
           {passwordErrorMsg && (
-            <div className="p-3.5 bg-rose-50 dark:bg-rose-950/50 border-2 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200 flex items-center gap-2.5 font-bold text-xs">
+            <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-200 flex items-center gap-2.5 font-semibold text-xs">
               <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
               <span>{passwordErrorMsg}</span>
             </div>
@@ -335,41 +335,41 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <div>
-              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase">
+              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                 Password Sebelumnya
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-emerald-500 pointer-events-none" />
+                <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-500 pointer-events-none" />
                 <input
                   type="password"
                   value="••••••••••••"
                   readOnly
                   disabled
                   aria-label="Password sebelumnya terverifikasi otomatis"
-                  className="w-full pl-9 pr-24 py-2 bg-emerald-50/70 dark:bg-emerald-950/30 border-2 border-emerald-300 dark:border-emerald-800 text-slate-700 dark:text-slate-200 font-bold cursor-not-allowed opacity-90"
+                  className="w-full pl-10 pr-24 py-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-slate-700 dark:text-slate-200 font-semibold cursor-not-allowed opacity-90"
                 />
-                <span className="absolute right-2 top-1/2 -translate-y-1/2 px-1.5 py-0.5 bg-emerald-600 text-white text-[9px] font-black uppercase tracking-wide pointer-events-none">
+                <span className="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[10px] font-bold pointer-events-none">
                   Otomatis
                 </span>
               </div>
-              <p className="text-[10px] text-emerald-600 dark:text-emerald-400 mt-1 font-semibold">
+              <p className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 font-medium">
                 Terverifikasi via link reset (tidak perlu input ulang).
               </p>
             </div>
 
             <div>
-              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase">
+              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                 Password Baru (Min. 6 Karakter)
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                 <input
                   type={showRecoveryNewPassword ? 'text' : 'password'}
                   required
                   value={recoveryNewPassword}
                   onChange={(e) => setRecoveryNewPassword(e.target.value)}
                   placeholder="Masukkan password baru..."
-                  className="w-full pl-9 pr-10 py-2 bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-bold focus:outline-hidden focus:border-amber-500"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 text-slate-900 dark:text-slate-100 font-medium focus:outline-hidden focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
                 />
                 <button
                   type="button"
@@ -383,18 +383,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
 
             <div>
-              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase">
+              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                 Konfirmasi Password Baru
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                 <input
                   type={showRecoveryConfirmPassword ? 'text' : 'password'}
                   required
                   value={recoveryConfirmPassword}
                   onChange={(e) => setRecoveryConfirmPassword(e.target.value)}
                   placeholder="Ulangi password baru..."
-                  className="w-full pl-9 pr-10 py-2 bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-bold focus:outline-hidden focus:border-amber-500"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 text-slate-900 dark:text-slate-100 font-medium focus:outline-hidden focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
                 />
                 <button
                   type="button"
@@ -412,7 +412,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <button
               type="submit"
               disabled={isPasswordLoading}
-              className="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white font-black text-xs uppercase border-2 border-amber-700 flex items-center gap-2 transition-all cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white font-bold text-xs shadow-sm flex items-center gap-2 transition-all cursor-pointer"
             >
               {isPasswordLoading ? (
                 <>
@@ -430,60 +430,60 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </form>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-5">
         {/* Status Messages */}
         {successMsg && (
-          <div className="p-4 bg-emerald-50 dark:bg-emerald-950/50 border-2 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 flex items-center gap-3 font-bold text-xs uppercase animate-in slide-in-from-top-2 duration-200">
+          <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-200 flex items-center gap-3 font-semibold text-xs animate-in slide-in-from-top-2 duration-200">
             <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>{successMsg}</span>
           </div>
         )}
 
         {errorMsg && (
-          <div className="p-4 bg-rose-50 dark:bg-rose-950/50 border-2 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200 flex items-center gap-3 font-bold text-xs uppercase animate-in slide-in-from-top-2 duration-200">
+          <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-200 flex items-center gap-3 font-semibold text-xs animate-in slide-in-from-top-2 duration-200">
             <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         {/* SECTION 1: PROFIL PENGGUNA */}
-        <div className="p-5 bg-white dark:bg-[#0F172A] border-2 border-slate-200 dark:border-slate-800 space-y-4">
-          <div className="flex items-center gap-2.5 pb-3 border-b-2 border-slate-100 dark:border-slate-800">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
             <User className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-            <h2 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wide">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white">
               Profil Pengguna
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div>
-              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase">
+              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                 Nama Lengkap / Tampilan
               </label>
               <div className="relative">
-                <User className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Masukkan nama pengguna..."
-                  className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-bold focus:outline-hidden focus:border-blue-600"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 text-slate-900 dark:text-slate-100 font-semibold focus:outline-hidden focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                 />
               </div>
-              <p className="text-[11px] text-slate-400 mt-1 font-medium">
+              <p className="text-[11px] text-slate-400 mt-1.5 font-medium">
                 Nama ini muncul di bilah navigasi utama sebelah tombol logout.
               </p>
             </div>
 
             <div>
-              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase">
-                Status Akun & Email
+              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                Status Akun &amp; Email
               </label>
-              <div className="px-3 py-2 bg-slate-100 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 font-mono font-bold text-slate-700 dark:text-slate-300 truncate">
+              <div className="px-3.5 py-2.5 rounded-xl bg-slate-100/90 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 font-mono font-semibold text-slate-700 dark:text-slate-300 truncate">
                 {user ? user.email : 'Tamu (Offline / Local Storage)'}
               </div>
-              <p className="text-[11px] text-slate-400 mt-1 font-medium">
+              <p className="text-[11px] text-slate-400 mt-1.5 font-medium">
                 {user ? 'Akun Anda terhubung dengan Supabase Cloud Storage.' : 'Data tersimpan lokal di browser ini.'}
               </p>
             </div>
@@ -491,40 +491,40 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
 
         {/* SECTION 2: TEMA TAMPILAN (COLOR THEMES) */}
-        <div className="p-5 bg-white dark:bg-[#0F172A] border-2 border-slate-200 dark:border-slate-800 space-y-4">
-          <div className="flex items-center gap-2.5 pb-3 border-b-2 border-slate-100 dark:border-slate-800">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
             <Palette className="w-5 h-5 text-purple-600 dark:text-purple-400" />
             <div>
-              <h2 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wide">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-white">
                 Tema Warna Aplikasi (Color Theme)
               </h2>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                Pilih tema warna latar belakang aplikasi, termasuk tema khusus Space (Ungu Gradasi Oren).
+                Pilih tema warna latar belakang aplikasi (Mode Terang atau Mode Gelap).
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             {/* Option 1: Mode Terang */}
             <button
               type="button"
               onClick={() => handleSelectTheme('light')}
-              className={`p-4 text-left transition-all cursor-pointer flex flex-col justify-between border-2 ${
+              className={`p-4 rounded-xl text-left transition-all cursor-pointer flex flex-col justify-between border ${
                 selectedTheme === 'light'
-                  ? 'border-amber-500 bg-amber-50/50 dark:bg-amber-950/20 text-slate-900 dark:text-slate-100 ring-1 ring-amber-500'
-                  : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 text-slate-700 dark:text-slate-300 hover:border-slate-300'
+                  ? 'border-amber-500 bg-amber-50/70 dark:bg-amber-950/25 text-slate-900 dark:text-slate-100 ring-2 ring-amber-400/30'
+                  : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 text-slate-700 dark:text-slate-300 hover:border-slate-300'
               }`}
             >
               <div className="flex items-center gap-3">
-                <div className={`p-2 border-2 ${selectedTheme === 'light' ? 'border-amber-500 bg-amber-500 text-white' : 'border-slate-300 dark:border-slate-700 bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}`}>
+                <div className={`p-2 rounded-lg border ${selectedTheme === 'light' ? 'border-amber-500 bg-amber-500 text-white' : 'border-slate-200 dark:border-slate-700 bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}`}>
                   <Sun className="w-5 h-5" />
                 </div>
                 <div className="flex items-center justify-between flex-1">
-                  <span className="font-black text-xs uppercase tracking-wide">
+                  <span className="font-bold text-xs">
                     Mode Terang
                   </span>
                   {selectedTheme === 'light' && (
-                    <span className="px-1.5 py-0.2 bg-amber-500 text-white text-[9px] font-bold uppercase">
+                    <span className="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold">
                       Aktif
                     </span>
                   )}
@@ -536,50 +536,25 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <button
               type="button"
               onClick={() => handleSelectTheme('dark')}
-              className={`p-4 text-left transition-all cursor-pointer flex flex-col justify-between border-2 ${
-                selectedTheme === 'dark'
-                  ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/20 text-slate-900 dark:text-slate-100 ring-1 ring-indigo-500'
-                  : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 text-slate-700 dark:text-slate-300 hover:border-slate-300'
+              className={`p-4 rounded-xl text-left transition-all cursor-pointer flex flex-col justify-between border ${
+                selectedTheme === 'dark' || selectedTheme === 'space'
+                  ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/25 text-slate-900 dark:text-slate-100 ring-2 ring-indigo-400/30'
+                  : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 text-slate-700 dark:text-slate-300 hover:border-slate-300'
               }`}
             >
               <div className="flex items-center gap-3">
-                <div className={`p-2 border-2 ${selectedTheme === 'dark' ? 'border-indigo-500 bg-indigo-500 text-white' : 'border-slate-300 dark:border-slate-700 bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}`}>
+                <div className={`p-2 rounded-lg border ${selectedTheme === 'dark' || selectedTheme === 'space' ? 'border-indigo-500 bg-indigo-500 text-white' : 'border-slate-200 dark:border-slate-700 bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}`}>
                   <Moon className="w-5 h-5" />
                 </div>
                 <div className="flex items-center justify-between flex-1">
-                  <span className="font-black text-xs uppercase tracking-wide">
+                  <span className="font-bold text-xs">
                     Mode Gelap
                   </span>
-                  {selectedTheme === 'dark' && (
-                    <span className="px-1.5 py-0.2 bg-indigo-500 text-white text-[9px] font-bold uppercase">
+                  {(selectedTheme === 'dark' || selectedTheme === 'space') && (
+                    <span className="px-2 py-0.5 rounded-md bg-indigo-500 text-white text-[10px] font-bold">
                       Aktif
                     </span>
                   )}
-                </div>
-              </div>
-            </button>
-
-            {/* Option 3: Tema Space (Ungu Biru) */}
-            <button
-              type="button"
-              onClick={() => handleSelectTheme('space')}
-              className={`p-4 text-left transition-all cursor-pointer flex flex-col justify-between border-2 relative overflow-hidden ${
-                selectedTheme === 'space'
-                  ? 'border-indigo-500 bg-gradient-to-br from-purple-950/60 to-blue-950/40 text-white ring-2 ring-indigo-500 shadow-lg shadow-purple-950/50'
-                  : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 text-slate-700 dark:text-slate-300 hover:border-indigo-400/50'
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <div className={`p-2 border-2 ${selectedTheme === 'space' ? 'border-indigo-400 bg-gradient-to-r from-purple-600 to-blue-600 text-white shadow-xs' : 'border-slate-300 dark:border-slate-700 bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}`}>
-                  <Sparkles className="w-5 h-5" />
-                </div>
-                <div className="flex items-center justify-between flex-1">
-                  <span className="font-black text-xs uppercase tracking-wide bg-gradient-to-r from-purple-300 to-blue-300 bg-clip-text text-transparent">
-                    Tema Space
-                  </span>
-                  <span className="px-1.5 py-0.2 bg-gradient-to-r from-purple-600 to-blue-600 text-white text-[9px] font-black uppercase">
-                    {selectedTheme === 'space' ? 'Aktif' : 'Khusus'}
-                  </span>
                 </div>
               </div>
             </button>
@@ -587,11 +562,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
 
         {/* SECTION 3: MODE TAMPILAN (STYLE UI) */}
-        <div className="p-5 bg-white dark:bg-[#0F172A] border-2 border-slate-200 dark:border-slate-800 space-y-4">
-          <div className="flex items-center gap-2.5 pb-3 border-b-2 border-slate-100 dark:border-slate-800">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
             <Palette className="w-5 h-5 text-amber-600 dark:text-amber-400" />
             <div>
-              <h2 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wide">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-white">
                 Gaya Tampilan (UI Style Mode)
               </h2>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
@@ -601,70 +576,70 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Option 1: Klasik */}
+            {/* Option 1: Modern (Recommended Default) */}
             <button
               type="button"
-              onClick={() => setStyleMode('klasik')}
-              className={`p-4 text-left transition-all cursor-pointer flex items-start gap-3.5 ${
-                styleMode === 'klasik'
-                  ? 'border-2 border-blue-600 bg-blue-50/40 dark:bg-blue-950/30 text-blue-900 dark:text-blue-100 rounded-none'
-                  : 'border-2 border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 text-slate-700 dark:text-slate-300 hover:border-slate-300 rounded-none'
+              onClick={() => setStyleMode('modern')}
+              className={`p-4 rounded-xl text-left transition-all cursor-pointer flex items-start gap-3.5 border ${
+                styleMode === 'modern'
+                  ? 'border-emerald-500 bg-emerald-500/10 dark:bg-emerald-950/35 text-emerald-950 dark:text-emerald-100 ring-2 ring-emerald-500/30'
+                  : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 text-slate-700 dark:text-slate-300 hover:border-slate-300'
               }`}
             >
-              <div className={`p-2 border-2 ${styleMode === 'klasik' ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-300 dark:border-slate-700 bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}`}>
-                <Square className="w-5 h-5" />
+              <div className={`p-2.5 rounded-xl ${styleMode === 'modern' ? 'bg-emerald-500 text-slate-950 shadow-sm shadow-emerald-500/20' : 'bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}`}>
+                <Sparkles className="w-5 h-5" />
               </div>
               <div>
-                <div className="flex items-center gap-2 font-black text-xs uppercase tracking-wide">
-                  Mode Klasik (Flat &amp; Boxy)
-                  {styleMode === 'klasik' && (
-                    <span className="px-1.5 py-0.5 bg-blue-600 text-white text-[9px] font-bold uppercase">
+                <div className="flex items-center gap-2 font-bold text-xs">
+                  Mode Modern (Rounded &amp; Profesional)
+                  {styleMode === 'modern' && (
+                    <span className="px-2 py-0.5 bg-emerald-500 text-slate-950 text-[10px] font-bold rounded-md">
                       Aktif
                     </span>
                   )}
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-normal font-medium">
-                  Tampilan kaku &amp; tegas dengan sudut tajam (0px border-radius) khas sistem enterprise/dashboard.
+                  Tampilan modern &amp; profesional dengan sudut membulat halus, border tipis presisi, dan bayangan lembut.
                 </p>
               </div>
             </button>
 
-            {/* Option 2: Modern */}
+            {/* Option 2: Klasik */}
             <button
               type="button"
-              onClick={() => setStyleMode('modern')}
-              className={`p-4 text-left transition-all cursor-pointer flex items-start gap-3.5 rounded-2xl ${
-                styleMode === 'modern'
-                  ? 'bg-emerald-500/10 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-100 ring-2 ring-emerald-500 shadow-lg shadow-emerald-500/10'
-                  : 'border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 text-slate-700 dark:text-slate-300 hover:border-slate-300'
+              onClick={() => setStyleMode('klasik')}
+              className={`p-4 rounded-xl text-left transition-all cursor-pointer flex items-start gap-3.5 border ${
+                styleMode === 'klasik'
+                  ? 'border-blue-600 bg-blue-50/50 dark:bg-blue-950/30 text-blue-950 dark:text-blue-100 ring-2 ring-blue-500/25'
+                  : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 text-slate-700 dark:text-slate-300 hover:border-slate-300'
               }`}
             >
-              <div className={`p-2.5 rounded-xl ${styleMode === 'modern' ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}`}>
-                <Sparkles className="w-5 h-5" />
+              <div className={`p-2.5 rounded-xl border ${styleMode === 'klasik' ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-200 dark:border-slate-700 bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}`}>
+                <Square className="w-5 h-5" />
               </div>
               <div>
-                <div className="flex items-center gap-2 font-black text-xs uppercase tracking-wide">
-                  Mode Modern (Fresh Rounded)
-                  {styleMode === 'modern' && (
-                    <span className="px-2 py-0.5 bg-emerald-500 text-slate-950 text-[9px] font-black uppercase rounded-full shadow-xs">
+                <div className="flex items-center gap-2 font-bold text-xs">
+                  Mode Klasik (Kotak Tegas)
+                  {styleMode === 'klasik' && (
+                    <span className="px-2 py-0.5 bg-blue-600 text-white text-[10px] font-bold rounded-md">
                       Aktif
                     </span>
                   )}
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-normal font-medium">
-                  Tampilan modern &amp; fresh dengan sudut membulat halus (rounded-2xl), tanpa border kaku, dan bayangan lembut.
+                  Tampilan tegas dengan sudut kotak tajam (0px border-radius) khas sistem enterprise klasik.
                 </p>
               </div>
             </button>
           </div>
         </div>
 
-        {/* SECTION 3: TARGET SA BULANAN */}
-        <div className="p-5 bg-white dark:bg-[#0F172A] border-2 border-slate-200 dark:border-slate-800 space-y-4">
-          <div className="flex items-center gap-2.5 pb-3 border-b-2 border-slate-100 dark:border-slate-800">
+        {/* SECTION 4: TARGET SA BULANAN */}
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
             <Target className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
             <div>
-              <h2 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wide">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-white">
                 Target Sales Active (SA) Per Bulan
               </h2>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
@@ -675,12 +650,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
           <div className="space-y-4 text-xs">
             <div>
-              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase">
+              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                 Jumlah Target SA Bulanan
               </label>
               <div className="flex items-center gap-3">
                 <div className="relative max-w-xs w-full">
-                  <Target className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-indigo-500" />
+                  <Target className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-500" />
                   <input
                     type="number"
                     min="1"
@@ -688,17 +663,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     required
                     value={targetSa}
                     onChange={(e) => setTargetSa(parseInt(e.target.value, 10) || 0)}
-                    className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-mono font-black text-sm focus:outline-hidden focus:border-indigo-600"
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 text-slate-900 dark:text-slate-100 font-mono font-bold text-sm focus:outline-hidden focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
                   />
                 </div>
-                <span className="font-extrabold text-slate-700 dark:text-slate-300 uppercase">
+                <span className="font-bold text-slate-700 dark:text-slate-300">
                   SA / Bulan
                 </span>
               </div>
             </div>
 
             {/* Explanatory Box */}
-            <div className="p-3.5 bg-indigo-50/60 dark:bg-indigo-950/30 border-2 border-indigo-200 dark:border-indigo-900 flex items-start gap-3">
+            <div className="p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-900/70 flex items-start gap-3">
               <Info className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
               <div className="text-[11px] text-indigo-950 dark:text-indigo-200 leading-relaxed font-medium">
                 <strong>Catatan Penting:</strong> Target SA bulanan ini digunakan untuk mengukur progres pencapaian target kerja pribadi Anda setiap bulan. Perhitungan tier komisi (Tier 1-4) tetap mengacu pada aturan resmi skema penutupan SA dan revenue bersih.
@@ -707,13 +682,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
         </div>
 
-        {/* SECTION 4: MODUL & MENU NAVIGASI (LEADS & FOLLOW UP) - HIDE IN GUEST MODE */}
+        {/* SECTION 5: MODUL & MENU NAVIGASI (LEADS & FOLLOW UP) - HIDE IN GUEST MODE */}
         {user && (
-          <div className="p-5 bg-white dark:bg-[#0F172A] border-2 border-slate-200 dark:border-slate-800 space-y-4">
-            <div className="flex items-center gap-2.5 pb-3 border-b-2 border-slate-100 dark:border-slate-800">
+          <div className="p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4">
+            <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
               <Sliders className="w-5 h-5 text-purple-600 dark:text-purple-400" />
               <div>
-                <h2 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wide">
+                <h2 className="text-sm font-bold text-slate-900 dark:text-white">
                   Modul &amp; Menu Navigasi CRM
                 </h2>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
@@ -724,19 +699,19 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Toggle 1: Leads */}
-              <label className={`p-4 border-2 transition-all cursor-pointer flex items-start gap-3.5 select-none ${
-                showLeads 
-                  ? 'border-blue-600 bg-blue-50/40 dark:bg-blue-950/30 text-slate-900 dark:text-white'
-                  : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 text-slate-500 dark:text-slate-400'
+              <label className={`p-4 rounded-xl border transition-all cursor-pointer flex items-start gap-3.5 select-none ${
+                showLeads
+                  ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/30 text-slate-900 dark:text-white ring-2 ring-blue-500/20'
+                  : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 text-slate-500 dark:text-slate-400'
               }`}>
-                <input 
+                <input
                   type="checkbox"
                   checked={showLeads}
                   onChange={(e) => setShowLeads(e.target.checked)}
-                  className="mt-1 w-4 h-4 text-blue-600 border-slate-300 rounded-none focus:ring-blue-500 cursor-pointer"
+                  className="mt-1 w-4 h-4 text-blue-600 border-slate-300 rounded-md focus:ring-blue-500 cursor-pointer"
                 />
                 <div>
-                  <div className="flex items-center gap-2 font-black text-xs uppercase tracking-wide">
+                  <div className="flex items-center gap-2 font-bold text-xs">
                     <Users className="w-4 h-4 text-blue-600 shrink-0" />
                     Menu Leads (Prospek)
                   </div>
@@ -747,19 +722,19 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </label>
 
               {/* Toggle 2: Follow Up */}
-              <label className={`p-4 border-2 transition-all cursor-pointer flex items-start gap-3.5 select-none ${
-                showFollowUp 
-                  ? 'border-emerald-600 bg-emerald-50/40 dark:bg-emerald-950/30 text-slate-900 dark:text-white'
-                  : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 text-slate-500 dark:text-slate-400'
+              <label className={`p-4 rounded-xl border transition-all cursor-pointer flex items-start gap-3.5 select-none ${
+                showFollowUp
+                  ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/30 text-slate-900 dark:text-white ring-2 ring-emerald-500/20'
+                  : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 text-slate-500 dark:text-slate-400'
               }`}>
-                <input 
+                <input
                   type="checkbox"
                   checked={showFollowUp}
                   onChange={(e) => setShowFollowUp(e.target.checked)}
-                  className="mt-1 w-4 h-4 text-emerald-600 border-slate-300 rounded-none focus:ring-emerald-500 cursor-pointer"
+                  className="mt-1 w-4 h-4 text-emerald-600 border-slate-300 rounded-md focus:ring-emerald-500 cursor-pointer"
                 />
                 <div>
-                  <div className="flex items-center gap-2 font-black text-xs uppercase tracking-wide">
+                  <div className="flex items-center gap-2 font-bold text-xs">
                     <Clock className="w-4 h-4 text-emerald-600 shrink-0" />
                     Menu Follow Up (Reminder CS)
                   </div>
@@ -770,18 +745,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </label>
             </div>
 
-            <div className="p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-              💡 <strong>Tips:</strong> Jika kedua modul dimatikan, aplikasi akan berjalan sebagai sistem murni pencatatan &amp; rekapitulasi <strong>Revenue &amp; Sales Active (SA)</strong> saja.
+            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+              <strong>Tips:</strong> Jika kedua modul dimatikan, aplikasi akan berjalan sebagai sistem murni pencatatan &amp; rekapitulasi <strong>Revenue &amp; Sales Active (SA)</strong> saja.
             </div>
           </div>
         )}
 
         {/* Submit Bar */}
-        <div className="flex items-center justify-end gap-3 pt-2">
+        <div className="flex items-center justify-end gap-3 pt-1">
           <button
             type="submit"
             disabled={isLoading}
-            className="px-6 py-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-black text-xs uppercase border-2 border-blue-700 flex items-center gap-2 shadow-xs transition-all cursor-pointer"
+            className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-xs shadow-sm shadow-blue-600/20 flex items-center gap-2 transition-all cursor-pointer"
           >
             {isLoading ? (
               <>
@@ -798,16 +773,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
       </form>
 
-      {/* SECTION 5: KEAMANAN & GANTI PASSWORD (NORMAL LOGGED IN USER, HIDDEN IN GUEST OR RECOVERY MODE) */}
+      {/* SECTION 6: KEAMANAN & GANTI PASSWORD (NORMAL LOGGED IN USER, HIDDEN IN GUEST OR RECOVERY MODE) */}
       {user && !isPasswordRecovery && (
         <form
           onSubmit={handleChangePasswordSubmit}
-          className="p-5 bg-white dark:bg-[#0F172A] border-2 border-slate-200 dark:border-slate-800 space-y-4"
+          className="p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4"
         >
-          <div className="flex items-center gap-2.5 pb-3 border-b-2 border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
             <ShieldCheck className="w-5 h-5 text-blue-600 dark:text-blue-400" />
             <div>
-              <h2 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wide">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-white">
                 Ganti Password
               </h2>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
@@ -817,14 +792,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
 
           {passwordSuccessMsg && (
-            <div className="p-3.5 bg-emerald-50 dark:bg-emerald-950/50 border-2 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 flex items-center gap-2.5 font-bold text-xs uppercase animate-in slide-in-from-top-2 duration-200">
+            <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-200 flex items-center gap-2.5 font-semibold text-xs animate-in slide-in-from-top-2 duration-200">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>{passwordSuccessMsg}</span>
             </div>
           )}
 
           {passwordErrorMsg && (
-            <div className="p-3.5 bg-rose-50 dark:bg-rose-950/50 border-2 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200 flex items-center gap-2.5 font-bold text-xs animate-in slide-in-from-top-2 duration-200">
+            <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-200 flex items-center gap-2.5 font-semibold text-xs animate-in slide-in-from-top-2 duration-200">
               <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
               <span>{passwordErrorMsg}</span>
             </div>
@@ -833,18 +808,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             {/* Password Sebelumnya */}
             <div>
-              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase">
+              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                 Password Sebelumnya
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                 <input
                   type={showCurrentPassword ? 'text' : 'password'}
                   required
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-9 pr-10 py-2 bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-bold focus:outline-hidden focus:border-blue-600"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 text-slate-900 dark:text-slate-100 font-medium focus:outline-hidden focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                 />
                 <button
                   type="button"
@@ -859,18 +834,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
             {/* Password Baru */}
             <div>
-              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase">
+              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                 Password Baru (Min. 6)
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                 <input
                   type={showNewPassword ? 'text' : 'password'}
                   required
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-9 pr-10 py-2 bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-bold focus:outline-hidden focus:border-blue-600"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 text-slate-900 dark:text-slate-100 font-medium focus:outline-hidden focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                 />
                 <button
                   type="button"
@@ -885,18 +860,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
             {/* Konfirmasi Password Baru */}
             <div>
-              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase">
+              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                 Konfirmasi Password Baru
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                 <input
                   type={showConfirmNewPassword ? 'text' : 'password'}
                   required
                   value={confirmNewPassword}
                   onChange={(e) => setConfirmNewPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-9 pr-10 py-2 bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-bold focus:outline-hidden focus:border-blue-600"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 text-slate-900 dark:text-slate-100 font-medium focus:outline-hidden focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                 />
                 <button
                   type="button"
@@ -914,7 +889,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <button
               type="submit"
               disabled={isPasswordLoading}
-              className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-black text-xs uppercase border-2 border-blue-700 flex items-center gap-2 shadow-xs transition-all cursor-pointer"
+              className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-xs shadow-sm shadow-blue-600/20 flex items-center gap-2 transition-all cursor-pointer"
             >
               {isPasswordLoading ? (
                 <>

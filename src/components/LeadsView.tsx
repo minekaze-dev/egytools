@@ -25,7 +25,12 @@ import {
   AlertCircle,
   ArrowRight,
   Download,
-  Info
+  Info,
+  ImagePlus,
+  Image as ImageIcon,
+  ChevronLeft,
+  ChevronRight,
+  ZoomIn
 } from 'lucide-react';
 
 export const INDONESIA_PROVINCES = [
@@ -74,11 +79,14 @@ export const LEAD_SOURCES: LeadSource[] = [
   'MGM',
   'Qiscus FB',
   'Qiscus Live Chat',
+  'Qiscus WebChat',
   'Qiscus Website',
   'Ads Personal',
   'Webcover',
   'Tiktok',
   'Whatsapp',
+  'Tipsani',
+  'Internal',
   'Lainnya',
 ];
 
@@ -209,12 +217,17 @@ const parseLeadSource = (srcVal: any): LeadSource => {
   if (clean.includes('marcom') || clean.includes('fb') || clean.includes('facebook') || clean.includes('ads marcom')) {
     return 'Qiscus FB';
   }
+  if (clean.includes('webchat') || clean.includes('web chat')) {
+    return 'Qiscus WebChat';
+  }
   if (clean.includes('live chat') || clean.includes('livechat')) {
     return 'Qiscus Live Chat';
   }
   if (clean === 'web' || clean.includes('website')) {
     return 'Qiscus Website';
   }
+  if (clean.includes('tipsani')) return 'Tipsani';
+  if (clean.includes('internal')) return 'Internal';
   if (clean.includes('mgm')) return 'MGM';
   if (clean.includes('tiktok')) return 'Tiktok';
   if (clean.includes('wa') || clean.includes('whatsapp')) return 'Whatsapp';
@@ -254,10 +267,49 @@ const parsePhone = (val: any): string => {
   return clean;
 };
 
+const MAX_LEAD_MEDIA_IMAGES = 3;
+
+const compressLeadImageFile = (file: File): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+    reader.onload = () => {
+      const dataUrl = reader.result as string;
+      const img = new Image();
+      img.onerror = () => reject(new Error('Format gambar tidak valid atau rusak.'));
+      img.onload = () => {
+        const maxDim = 1024;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width >= height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(dataUrl);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.78));
+      };
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+};
+
 export const LeadsView: React.FC<LeadsViewProps> = ({
   leads,
   schedules = [],
-  currentUserName = 'MoraCockpit',
+  currentUserName = 'The Achievers',
   onAddLead,
   onBulkAddLeads,
   onUpdateLead,
@@ -312,6 +364,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
   const [importFileName, setImportFileName] = useState('');
   const [parsedImportLeads, setParsedImportLeads] = useState<Omit<Lead, 'id' | 'createdAt'>[]>([]);
   const [importError, setImportError] = useState('');
+  const [formError, setFormError] = useState('');
 
   // Form states for Add / Edit Lead
   const [formNama, setFormNama] = useState('Customer');
@@ -322,6 +375,13 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
   const [formSales, setFormSales] = useState(currentUserName);
   const [formKeterangan, setFormKeterangan] = useState('');
   const [formTanggal, setFormTanggal] = useState(new Date().toISOString().split('T')[0]);
+  const [formMediaImages, setFormMediaImages] = useState<string[]>([]);
+  const [isProcessingMedia, setIsProcessingMedia] = useState(false);
+  const [previewMediaState, setPreviewMediaState] = useState<{
+    images: string[];
+    activeIndex: number;
+    title: string;
+  } | null>(null);
 
   // Form states for Convert to Closing Modal
   const [convertPackageId, setConvertPackageId] = useState(MASTER_PACKAGES[0].id);
@@ -566,6 +626,8 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
     setFormSales(currentUserName);
     setFormKeterangan('');
     setFormTanggal(new Date().toISOString().split('T')[0]);
+    setFormMediaImages([]);
+    setFormError('');
     setEditingLead(null);
     setIsAddModalOpen(true);
   };
@@ -581,20 +643,63 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
     setFormSales(lead.assignedSales || currentUserName);
     setFormKeterangan(lead.keterangan || lead.catatan || '');
     setFormTanggal(lead.tanggalKontak || new Date().toISOString().split('T')[0]);
+    setFormMediaImages(Array.isArray(lead.mediaImages) ? lead.mediaImages.slice(0, MAX_LEAD_MEDIA_IMAGES) : []);
+    setFormError('');
     setIsAddModalOpen(true);
+  };
+
+  const handleMediaImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files: File[] = e.target.files ? Array.from(e.target.files) : [];
+    e.target.value = '';
+    if (files.length === 0) return;
+
+    const remainingSlots = MAX_LEAD_MEDIA_IMAGES - formMediaImages.length;
+    if (remainingSlots <= 0) {
+      setFormError(`Maksimal ${MAX_LEAD_MEDIA_IMAGES} gambar untuk setiap lead.`);
+      return;
+    }
+
+    const validFiles = files.filter((f) => f.type.startsWith('image/'));
+    if (validFiles.length === 0) {
+      setFormError('Pilih file gambar yang valid (JPG, PNG, WEBP).');
+      return;
+    }
+
+    if (validFiles.length > remainingSlots) {
+      setFormError(`Maksimal ${MAX_LEAD_MEDIA_IMAGES} gambar. Hanya ${remainingSlots} gambar pertama yang ditambahkan.`);
+    } else {
+      setFormError('');
+    }
+
+    const filesToProcess = validFiles.slice(0, remainingSlots);
+    setIsProcessingMedia(true);
+    try {
+      const compressedList = await Promise.all(filesToProcess.map((f) => compressLeadImageFile(f)));
+      setFormMediaImages((prev) => [...prev, ...compressedList].slice(0, MAX_LEAD_MEDIA_IMAGES));
+    } catch (err: any) {
+      setFormError(err?.message || 'Gagal memproses gambar yang dipilih.');
+    } finally {
+      setIsProcessingMedia(false);
+    }
+  };
+
+  const handleRemoveFormMedia = (index: number) => {
+    setFormMediaImages((prev) => prev.filter((_, idx) => idx !== index));
   };
 
   const handleSaveLead = (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError('');
     const cleanHP = formHP.replace(/\D/g, '');
     if (!cleanHP) {
-      alert('Nomor HP wajib diisi dengan angka valid!');
+      setFormError('Nomor HP wajib diisi dengan angka valid.');
       return;
     }
 
     const todayStr = formTanggal || new Date().toISOString().split('T')[0];
     const customerName = formNama.trim() || 'Customer';
     const salesName = formSales.trim() || currentUserName;
+    const savedMediaImages = formMediaImages.slice(0, MAX_LEAD_MEDIA_IMAGES);
 
     if (editingLead) {
       onUpdateLead(editingLead.id, {
@@ -606,6 +711,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
         assignedSales: salesName,
         keterangan: formKeterangan,
         tanggalKontak: todayStr,
+        mediaImages: savedMediaImages,
       });
     } else {
       onAddLead({
@@ -621,6 +727,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
         tanggalKontak: todayStr,
         catatan: formKeterangan || `Lead dibuat dari ${formSource} (${formStatus}) oleh ${salesName}`,
         keterangan: formKeterangan,
+        mediaImages: savedMediaImages,
       });
     }
 
@@ -741,17 +848,17 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header Banner */}
-      <div className="bg-white dark:bg-[#0F172A] p-5 border-2 border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#0F172A] p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight">
+            <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
               Manajemen Data Customer (Leads)
             </h1>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-bold mt-1">
-            Akun Sales Aktif: <span className="text-blue-600 dark:text-blue-400 font-black">{currentUserName}</span> &bull; Status Lead: New Customer, NBP, Interest, Not Interest, Thinking, Uncover, Already Active, Area Full, Pemasangan, Refund, Aktif.
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1">
+            Akun Sales Aktif: <span className="text-blue-600 dark:text-blue-400 font-semibold">{currentUserName}</span> &bull; Kelola status prospek hingga closing dengan cepat.
           </p>
         </div>
 
@@ -761,7 +868,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
               setIsImportModalOpen(true);
               setImportError('');
             }}
-            className="px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs uppercase flex items-center justify-center gap-2 cursor-pointer transition-all shadow-md shrink-0"
+            className="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-all shadow-xs shrink-0"
             title="Import data customer dari file Excel / CSV"
           >
             <FileSpreadsheet className="w-4 h-4" />
@@ -769,7 +876,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
           </button>
           <button
             onClick={openAddModal}
-            className="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs uppercase flex items-center justify-center gap-2 cursor-pointer transition-all shadow-md shrink-0"
+            className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-all shadow-xs shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>Tambah Lead Baru</span>
@@ -778,7 +885,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="p-4 bg-white dark:bg-[#0F172A] border-2 border-slate-200 dark:border-slate-800 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div className="p-4 bg-white dark:bg-[#0F172A] rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         {/* Search Input */}
         <div className="relative flex-1">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -787,7 +894,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
             placeholder="Cari No HP, nama customer, area provinsi, sales..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white focus:outline-hidden focus:border-blue-600"
+            className="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white focus:outline-hidden focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
           />
         </div>
 
@@ -797,7 +904,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white focus:outline-hidden cursor-pointer"
+            className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-white focus:outline-hidden focus:border-blue-500 cursor-pointer"
           >
             <option value="ALL">Semua Status</option>
             {TABLE_EDIT_STATUSES.map(st => (
@@ -809,7 +916,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
           <select
             value={sourceFilter}
             onChange={(e) => setSourceFilter(e.target.value)}
-            className="px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white focus:outline-hidden cursor-pointer"
+            className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-white focus:outline-hidden focus:border-blue-500 cursor-pointer"
           >
             <option value="ALL">Semua Sumber Lead</option>
             {LEAD_SOURCES.map(src => (
@@ -821,7 +928,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
           <select
             value={areaFilter}
             onChange={(e) => setAreaFilter(e.target.value)}
-            className="px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white focus:outline-hidden cursor-pointer max-w-[170px]"
+            className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-white focus:outline-hidden focus:border-blue-500 cursor-pointer max-w-[170px]"
           >
             <option value="ALL">Semua Area / Kota</option>
             {uniqueAreas.length > 0 ? (
@@ -839,9 +946,9 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
 
       {/* Sticky Bulk Action Banner */}
       {selectedLeadIds.length > 0 && (
-        <div className="bg-blue-900 text-white p-3 border-2 border-blue-600 flex flex-wrap items-center justify-between gap-3 shadow-xl animate-in slide-in-from-top-2 duration-200">
-          <div className="flex items-center gap-2.5 font-extrabold text-xs">
-            <span className="px-2.5 py-1 bg-blue-600 text-white font-black text-xs uppercase tracking-wide">
+        <div className="bg-blue-900 text-white p-3.5 rounded-2xl border border-blue-500/60 flex flex-wrap items-center justify-between gap-3 shadow-lg animate-in slide-in-from-top-2 duration-200">
+          <div className="flex items-center gap-2.5 font-semibold text-xs">
+            <span className="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold text-xs">
               {selectedLeadIds.length} Lead Terpilih
             </span>
             <span className="text-blue-200 hidden sm:inline">
@@ -853,7 +960,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
             {/* Ubah Status Massal */}
             <button
               onClick={() => setIsBulkStatusModalOpen(true)}
-              className="px-3 py-1.5 bg-blue-700 hover:bg-blue-600 border border-blue-500 text-white font-extrabold text-xs uppercase flex items-center gap-1.5 cursor-pointer shadow-xs transition-all"
+              className="px-3 py-1.5 rounded-xl bg-blue-700 hover:bg-blue-600 border border-blue-500/50 text-white font-semibold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition-all"
             >
               <Edit3 className="w-3.5 h-3.5" />
               <span>Ubah Status Massal</span>
@@ -862,7 +969,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
             {/* Hapus Massal */}
             <button
               onClick={() => setIsBulkDeleteModalOpen(true)}
-              className="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs uppercase flex items-center gap-1.5 cursor-pointer shadow-md transition-all"
+              className="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition-all"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Hapus Terpilih ({selectedLeadIds.length})</span>
@@ -871,7 +978,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
             {/* Batal Pilihan */}
             <button
               onClick={() => setSelectedLeadIds([])}
-              className="px-3 py-1.5 bg-blue-950 hover:bg-blue-800 text-blue-200 font-bold text-xs uppercase cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-blue-950 hover:bg-blue-800 text-blue-200 font-semibold text-xs cursor-pointer transition-colors"
             >
               Batal
             </button>
@@ -880,16 +987,16 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
       )}
 
       {/* Leads Table */}
-      <div className="bg-white dark:bg-[#0F172A] border-2 border-slate-200 dark:border-slate-800 overflow-x-auto">
+      <div className="bg-white dark:bg-[#0F172A] rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs overflow-x-auto">
         <table className="w-full text-left text-xs">
-          <thead className="bg-slate-100 dark:bg-slate-900/90 text-slate-700 dark:text-slate-300 font-black uppercase text-[10px] border-b-2 border-slate-200 dark:border-slate-800">
+          <thead className="bg-slate-50/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-300 font-semibold uppercase text-[10px] tracking-wider border-b border-slate-200 dark:border-slate-800">
             <tr>
               <th className="px-3 py-3 w-10 text-center">
                 <input
                   type="checkbox"
                   checked={isAllSelected}
                   onChange={handleToggleSelectAll}
-                  className="w-4 h-4 cursor-pointer accent-blue-600 rounded-none shrink-0"
+                  className="w-4 h-4 cursor-pointer accent-blue-600 rounded-md shrink-0"
                   title="Pilih Semua / Batal Pilih"
                 />
               </th>
@@ -899,20 +1006,22 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
               <th className="px-4 py-3 text-center">Status Lead</th>
               <th className="px-4 py-3">Sumber &amp; Tgl</th>
               <th className="px-4 py-3">Keterangan</th>
-              <th className="px-4 py-3 text-center min-w-[90px]">Jumlah FU</th>
+              <th className="px-4 py-3 text-center min-w-[160px]">Media</th>
               <th className="px-4 py-3 text-right">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200 dark:divide-slate-800 font-medium">
+          <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800 font-medium">
             {filteredLeads.length === 0 ? (
               <tr>
                 <td colSpan={9} className="px-4 py-12 text-center text-slate-500 dark:text-slate-400">
                   <div className="flex flex-col items-center justify-center gap-2">
-                    <Users className="w-8 h-8 text-slate-400" />
-                    <p className="font-bold text-sm">Tidak ada data Lead calon pelanggan yang ditemukan.</p>
+                    <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center">
+                      <Users className="w-6 h-6" />
+                    </div>
+                    <p className="font-bold text-sm text-slate-700 dark:text-slate-300">Tidak ada data Lead calon pelanggan yang ditemukan.</p>
                     <button
                       onClick={openAddModal}
-                      className="px-3 py-1.5 bg-blue-600 text-white font-extrabold text-xs uppercase mt-2 cursor-pointer"
+                      className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs mt-2 cursor-pointer shadow-xs transition-colors"
                     >
                       + Tambah Lead Baru
                     </button>
@@ -928,7 +1037,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     key={lead.id}
                     className={`transition-colors ${
                       isAktifOrClosing
-                        ? 'bg-emerald-50/80 dark:bg-emerald-950/40 hover:bg-emerald-100/80 dark:hover:bg-emerald-950/60 border-l-4 border-l-emerald-500'
+                        ? 'bg-emerald-50/70 dark:bg-emerald-950/35 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/55'
                         : isSelected
                         ? 'bg-blue-50/80 dark:bg-blue-950/40'
                         : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
@@ -940,12 +1049,12 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                         type="checkbox"
                         checked={isSelected}
                         onChange={() => handleToggleSelectLead(lead.id)}
-                        className="w-4 h-4 cursor-pointer accent-blue-600 rounded-none shrink-0"
+                        className="w-4 h-4 cursor-pointer accent-blue-600 rounded-md shrink-0"
                       />
                     </td>
 
                     {/* No. Urut */}
-                    <td className="px-2 py-3 text-center font-extrabold text-slate-500 dark:text-slate-400 text-xs">
+                    <td className="px-2 py-3 text-center font-mono font-semibold text-slate-400 dark:text-slate-500 text-xs">
                       {idx + 1}
                     </td>
 
@@ -955,7 +1064,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                       href={getWhatsAppLink(lead.nomorHP)}
                       target="_blank"
                       rel="noreferrer"
-                      className="font-mono font-black text-blue-600 dark:text-blue-400 hover:underline text-sm flex items-center gap-1.5"
+                      className="font-mono font-bold text-blue-600 dark:text-blue-400 hover:underline text-sm flex items-center gap-1.5"
                       title="Klik untuk membuka chat WhatsApp langsung"
                     >
                       <Phone className="w-3.5 h-3.5 text-green-500" />
@@ -974,33 +1083,33 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                             if (e.key === 'Escape') setEditingCustomerNameId(null);
                           }}
                           autoFocus
-                          className="px-1.5 py-0.5 text-xs bg-slate-50 dark:bg-slate-900 border border-blue-500 text-slate-900 dark:text-white font-bold w-40"
+                          className="px-2 py-1 text-xs rounded-lg bg-slate-50 dark:bg-slate-900 border border-blue-500 text-slate-900 dark:text-white font-semibold w-40 focus:outline-hidden"
                           placeholder="Nama Customer..."
                         />
                         <button
                           onClick={() => handleSaveInlineCustomerName(lead.id)}
-                          className="p-1 bg-emerald-600 text-white font-bold cursor-pointer"
+                          className="p-1.5 rounded-lg bg-emerald-600 text-white font-bold cursor-pointer"
                           title="Simpan Nama"
                         >
                           <Check className="w-3 h-3" />
                         </button>
                         <button
                           onClick={() => setEditingCustomerNameId(null)}
-                          className="p-1 bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold cursor-pointer"
+                          className="p-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold cursor-pointer"
                           title="Batal"
                         >
                           <X className="w-3 h-3" />
                         </button>
                       </div>
                     ) : (
-                      <div className="flex items-center gap-1 text-[11px] text-slate-700 dark:text-slate-300 font-bold mt-0.5 group">
+                      <div className="flex items-center gap-1 text-[11px] text-slate-700 dark:text-slate-300 font-semibold mt-0.5 group">
                         <span>{lead.namaCalonPelanggan || 'Customer'}</span>
                         <button
                           onClick={() => {
                             setEditingCustomerNameId(lead.id);
                             setInlineCustomerName(lead.namaCalonPelanggan || '');
                           }}
-                          className="opacity-0 group-hover:opacity-100 p-0.5 text-slate-400 hover:text-blue-600 cursor-pointer transition-opacity"
+                          className="opacity-0 group-hover:opacity-100 p-1 rounded-md text-slate-400 hover:text-blue-600 cursor-pointer transition-opacity"
                           title="Edit nama customer langsung"
                         >
                           <Edit3 className="w-3 h-3" />
@@ -1018,7 +1127,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                         value={lead.area || ''}
                         onChange={(e) => onUpdateLead(lead.id, { area: e.target.value })}
                         placeholder="Nama Kota / Daerah..."
-                        className="p-1 text-xs font-extrabold bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-none cursor-text focus:border-blue-600 w-full"
+                        className="px-2 py-1 text-xs font-semibold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-lg cursor-text focus:outline-hidden focus:border-blue-500 w-full"
                         title="Edit nama kota/daerah langsung dari tabel"
                       />
                     </div>
@@ -1029,11 +1138,11 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     <select
                       value={lead.statusSurvei === 'Closing' ? 'Aktif' : lead.statusSurvei}
                       onChange={(e) => onUpdateLead(lead.id, { statusSurvei: e.target.value as LeadSurveyStatus })}
-                      className={`px-2 py-1 text-[10px] font-black uppercase border cursor-pointer focus:outline-hidden focus:ring-1 focus:ring-blue-500 rounded-none text-center shadow-2xs transition-colors ${getStatusBadgeStyle(lead.statusSurvei)}`}
+                      className={`px-2.5 py-1 text-[10px] font-bold border cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 rounded-lg text-center shadow-2xs transition-colors ${getStatusBadgeStyle(lead.statusSurvei)}`}
                       title="Klik untuk mengubah status lead dengan cepat"
                     >
                       {TABLE_EDIT_STATUSES.map((st) => (
-                        <option key={st} value={st} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-extrabold text-xs text-left">
+                        <option key={st} value={st} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold text-xs text-left">
                           {st}
                         </option>
                       ))}
@@ -1042,10 +1151,10 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
 
                   {/* 5. Sumber & Tgl (Tanggal Editable) */}
                   <td className="px-4 py-3 text-[11px]">
-                    <span className="px-1.5 py-0.5 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-black text-[9px] uppercase border border-blue-200 dark:border-blue-900">
+                    <span className="inline-block px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-semibold text-[9px] border border-blue-200/80 dark:border-blue-900">
                       {lead.sumberLead}
                     </span>
-                    <div className="mt-1 flex items-center gap-1 font-semibold text-[10px]">
+                    <div className="mt-1.5 flex items-center gap-1 font-medium text-[10px]">
                       <Calendar className="w-3 h-3 text-slate-400 shrink-0" />
                       <input
                         type="date"
@@ -1055,7 +1164,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                             onUpdateLead(lead.id, { tanggalKontak: e.target.value });
                           }
                         }}
-                        className="bg-transparent border border-slate-200 dark:border-slate-800 px-1 py-0.5 text-[10px] text-slate-700 dark:text-slate-300 font-bold focus:border-blue-600 cursor-pointer"
+                        className="bg-transparent border border-slate-200 dark:border-slate-800 rounded-lg px-1.5 py-0.5 text-[10px] font-mono text-slate-700 dark:text-slate-300 font-semibold focus:outline-hidden focus:border-blue-500 cursor-pointer"
                         title="Klik untuk mengubah tanggal lead"
                       />
                     </div>
@@ -1079,28 +1188,48 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                         }
                       }}
                       placeholder="Input keterangan..."
-                      className="w-full min-w-[140px] px-2 py-1 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-600 focus:bg-white dark:focus:bg-slate-900 text-slate-900 dark:text-white text-xs font-semibold"
+                      className="w-full min-w-[140px] px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-hidden focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 text-slate-900 dark:text-white text-xs font-medium"
                       title="Klik untuk edit keterangan langsung"
                     />
                   </td>
 
-                  {/* 7. Jumlah FU (Non-editable, calculated from FU schedules) */}
-                  <td className="px-4 py-3 text-center">
-                    {(() => {
-                      const fuCount = getLeadJumlahFU(lead);
-                      return (
-                        <span
-                          className={`inline-flex items-center justify-center px-2 py-1 font-mono font-black text-xs border ${
-                            fuCount > 0
-                              ? 'bg-blue-50 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800'
-                              : 'bg-slate-100 dark:bg-slate-900/80 text-slate-400 dark:text-slate-500 border-slate-200 dark:border-slate-800'
-                          }`}
-                          title={`Jumlah Follow Up otomatis dari data FU: ${fuCount}x (Otomatis terhitung)`}
-                        >
-                          {fuCount}x
+                  {/* 7. Media Gambar (All previews visible & clickable for pop up) */}
+                  <td className="px-4 py-3">
+                    {Array.isArray(lead.mediaImages) && lead.mediaImages.length > 0 ? (
+                      <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                        {lead.mediaImages.slice(0, MAX_LEAD_MEDIA_IMAGES).map((imgSrc, imgIdx) => (
+                          <button
+                            key={imgIdx}
+                            type="button"
+                            onClick={() =>
+                              setPreviewMediaState({
+                                images: lead.mediaImages!.slice(0, MAX_LEAD_MEDIA_IMAGES),
+                                activeIndex: imgIdx,
+                                title: `${lead.namaCalonPelanggan || 'Customer'} (${lead.nomorHP})`,
+                              })
+                            }
+                            className="relative group w-11 h-11 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:ring-2 hover:ring-blue-500/20 transition-all shrink-0 cursor-pointer shadow-2xs"
+                            title={`Klik untuk perbesar gambar ${imgIdx + 1}`}
+                          >
+                            <img
+                              src={imgSrc}
+                              alt={`Media ${imgIdx + 1}`}
+                              className="w-full h-full object-cover"
+                            />
+                            <div className="absolute inset-0 bg-slate-950/35 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                              <ZoomIn className="w-3.5 h-3.5 text-white" />
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-center">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100/80 dark:bg-slate-900/80 text-slate-400 dark:text-slate-500 border border-slate-200/80 dark:border-slate-800 text-[10px] font-semibold">
+                          <ImageIcon className="w-3 h-3" />
+                          <span>-</span>
                         </span>
-                      );
-                    })()}
+                      </div>
+                    )}
                   </td>
 
                   {/* 7. Aksi */}
@@ -1110,7 +1239,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                       {!isAktifOrClosing && (
                         <button
                           onClick={() => openConvertModal(lead)}
-                          className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[10px] uppercase flex items-center gap-1 cursor-pointer transition-all shadow-xs"
+                          className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] flex items-center gap-1 cursor-pointer transition-all shadow-xs"
                           title="Konversi Lead ini menjadi Customer (SA)"
                         >
                           <Sparkles className="w-3 h-3" />
@@ -1121,7 +1250,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                       {/* Schedule Follow Up Button */}
                       <button
                         onClick={() => openScheduleModal(lead)}
-                        className="p-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-[10px] flex items-center gap-1 cursor-pointer transition-colors"
+                        className="p-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-[10px] flex items-center gap-1 cursor-pointer transition-colors"
                         title="Jadwalkan Follow Up CS"
                       >
                         <Clock className="w-3.5 h-3.5" />
@@ -1130,7 +1259,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                       {/* Edit Button */}
                       <button
                         onClick={() => openEditModal(lead)}
-                        className="p-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 cursor-pointer"
+                        className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer transition-colors"
                         title="Edit Lead Lengkap"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
@@ -1139,7 +1268,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                       {/* Delete Button */}
                       <button
                         onClick={() => setDeletingLead(lead)}
-                        className="p-1.5 bg-rose-100 dark:bg-rose-950/60 hover:bg-rose-200 text-rose-600 cursor-pointer"
+                        className="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 cursor-pointer transition-colors"
                         title="Hapus Lead"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -1156,170 +1285,270 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
 
       {/* Modal Tambah / Edit Lead */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#0F172A] border-2 border-slate-200 dark:border-slate-800 max-w-md w-full p-5 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b pb-3 border-slate-200 dark:border-slate-800">
-              <h3 className="font-black text-slate-900 dark:text-white uppercase text-base flex items-center gap-2">
-                <Users className="w-5 h-5 text-blue-600" />
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#0F172A] rounded-2xl border border-slate-200/80 dark:border-slate-800 max-w-3xl w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b pb-3 border-slate-200/80 dark:border-slate-800">
+              <h3 className="font-bold text-slate-900 dark:text-white text-base flex items-center gap-2">
+                <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                  <Users className="w-4 h-4" />
+                </div>
                 <span>{editingLead ? 'Edit Lead' : 'Tambah Lead Baru'}</span>
               </h3>
               <button
                 onClick={() => setIsAddModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveLead} className="space-y-4 text-xs font-bold">
-              {/* 1. NAMA CUSTOMER */}
-              <div>
-                <label className="block text-slate-700 dark:text-slate-300 uppercase font-black mb-1">
-                  Nama Customer (Opsional)
-                </label>
-                <input
-                  type="text"
-                  placeholder="Contoh: Budi Santoso"
-                  value={formNama}
-                  onChange={(e) => setFormNama(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:border-blue-600 focus:outline-hidden"
-                />
+            {formError && (
+              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs font-medium flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{formError}</span>
               </div>
+            )}
 
-              {/* 2. NOMOR WHATSAPP (WAJIB) - HANYA ANGKA */}
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block text-slate-700 dark:text-slate-300 uppercase font-black">
-                    Nomor WhatsApp (Wajib)
+            <form onSubmit={handleSaveLead} className="space-y-4 text-xs font-medium">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                {/* 1. NAMA CUSTOMER */}
+                <div>
+                  <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1.5">
+                    Nama Customer (Opsional)
                   </label>
-                  <span className="text-[10px] text-slate-400 font-bold">Hanya Angka</span>
-                </div>
-                <div className="relative">
-                  <Phone className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input
                     type="text"
-                    required
-                    placeholder="Contoh: 081234567890"
-                    value={formHP}
-                    onChange={(e) => setFormHP(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-mono text-sm focus:border-blue-600 focus:outline-hidden"
+                    placeholder="Contoh: Budi Santoso"
+                    value={formNama}
+                    onChange={(e) => setFormNama(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden"
                   />
                 </div>
-              </div>
 
-              {/* 3. AREA / KOTA / DAERAH (INPUT BEBAS) */}
-              <div>
-                <label className="block text-slate-700 dark:text-slate-300 uppercase font-black mb-1">
-                  Area / Kota / Daerah
-                </label>
-                <div className="relative">
-                  <MapPin className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                {/* 2. NOMOR WHATSAPP (WAJIB) - HANYA ANGKA */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-slate-700 dark:text-slate-300 font-semibold">
+                      Nomor WhatsApp (Wajib)
+                    </label>
+                    <span className="text-[10px] text-slate-400 font-medium">Hanya Angka</span>
+                  </div>
+                  <div className="relative">
+                    <Phone className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="text"
+                      required
+                      placeholder="Contoh: 081234567890"
+                      value={formHP}
+                      onChange={(e) => setFormHP(e.target.value)}
+                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-mono text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden"
+                    />
+                  </div>
+                </div>
+
+                {/* 3. AREA / KOTA / DAERAH (INPUT BEBAS) */}
+                <div>
+                  <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1.5">
+                    Area / Kota / Daerah
+                  </label>
+                  <div className="relative">
+                    <MapPin className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="text"
+                      placeholder="Input nama kota atau daerah (misal: Jakarta Selatan, Medan)..."
+                      value={formArea}
+                      onChange={(e) => setFormArea(e.target.value)}
+                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden"
+                    />
+                  </div>
+                </div>
+
+                {/* 4. SUMBER LEAD */}
+                <div>
+                  <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1.5">
+                    Sumber Lead
+                  </label>
+                  <select
+                    value={formSource}
+                    onChange={(e) => setFormSource(e.target.value as LeadSource)}
+                    className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white cursor-pointer focus:border-blue-500 focus:outline-hidden"
+                  >
+                    {LEAD_SOURCES.map((src) => (
+                      <option key={src} value={src}>
+                        {src}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* 5. STATUS LEAD (Sesuai mode: Add / Edit) */}
+                <div>
+                  <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1.5">
+                    Status Lead
+                  </label>
+                  <select
+                    value={formStatus}
+                    onChange={(e) => setFormStatus(e.target.value as LeadSurveyStatus)}
+                    className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white cursor-pointer focus:border-blue-500 focus:outline-hidden"
+                  >
+                    {(editingLead ? TABLE_EDIT_STATUSES : ADD_LEAD_STATUSES).map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* 6. SALES (USER AKUN LOGIN) */}
+                <div>
+                  <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1.5">
+                    Sales (Akun User Login)
+                  </label>
+                  <div className="relative">
+                    <UserCheck className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="text"
+                      required
+                      value={formSales}
+                      onChange={(e) => setFormSales(e.target.value)}
+                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-hidden"
+                    />
+                  </div>
+                </div>
+
+                {/* 7. TANGGAL KONTAK / LEAD */}
+                <div>
+                  <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1.5">
+                    Tanggal Lead / Kontak
+                  </label>
+                  <div className="relative">
+                    <Calendar className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="date"
+                      required
+                      value={formTanggal}
+                      onChange={(e) => setFormTanggal(e.target.value)}
+                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-hidden cursor-pointer"
+                    />
+                  </div>
+                </div>
+
+                {/* 8. KETERANGAN */}
+                <div>
+                  <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1.5">
+                    Keterangan
+                  </label>
                   <input
                     type="text"
-                    placeholder="Input nama kota atau daerah (misal: Jakarta Selatan, Medan, Surabaya, Kec. Sukajadi)..."
-                    value={formArea}
-                    onChange={(e) => setFormArea(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-bold focus:border-blue-600 focus:outline-hidden"
+                    placeholder="Input keterangan atau catatan..."
+                    value={formKeterangan}
+                    onChange={(e) => setFormKeterangan(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-hidden"
                   />
                 </div>
               </div>
 
-              {/* 4. SUMBER LEAD */}
+              {/* 9. MEDIA GAMBAR (MAKS. 3 GAMBAR) */}
               <div>
-                <label className="block text-slate-700 dark:text-slate-300 uppercase font-black mb-1">
-                  Sumber Lead
-                </label>
-                <select
-                  value={formSource}
-                  onChange={(e) => setFormSource(e.target.value as LeadSource)}
-                  className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white cursor-pointer focus:border-blue-600"
-                >
-                  {LEAD_SOURCES.map((src) => (
-                    <option key={src} value={src}>
-                      {src}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* 5. STATUS LEAD (Sesuai mode: Add / Edit) */}
-              <div>
-                <label className="block text-slate-700 dark:text-slate-300 uppercase font-black mb-1">
-                  Status Lead
-                </label>
-                <select
-                  value={formStatus}
-                  onChange={(e) => setFormStatus(e.target.value as LeadSurveyStatus)}
-                  className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white cursor-pointer focus:border-blue-600"
-                >
-                  {(editingLead ? TABLE_EDIT_STATUSES : ADD_LEAD_STATUSES).map((st) => (
-                    <option key={st} value={st}>
-                      {st}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* 6. SALES (USER AKUN LOGIN) */}
-              <div>
-                <label className="block text-slate-700 dark:text-slate-300 uppercase font-black mb-1">
-                  Sales (Akun User Login)
-                </label>
-                <div className="relative">
-                  <UserCheck className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="text"
-                    required
-                    value={formSales}
-                    onChange={(e) => setFormSales(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:border-blue-600 focus:outline-hidden"
-                  />
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-slate-700 dark:text-slate-300 font-semibold">
+                    Media Gambar (Opsional)
+                  </label>
+                  <span
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${
+                      formMediaImages.length >= MAX_LEAD_MEDIA_IMAGES
+                        ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700'
+                    }`}
+                  >
+                    {formMediaImages.length}/{MAX_LEAD_MEDIA_IMAGES} Gambar
+                  </span>
                 </div>
-              </div>
 
-              {/* TANGGAL KONTAK / LEAD */}
-              <div>
-                <label className="block text-slate-700 dark:text-slate-300 uppercase font-black mb-1">
-                  Tanggal Lead / Kontak
-                </label>
-                <div className="relative">
-                  <Calendar className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="date"
-                    required
-                    value={formTanggal}
-                    onChange={(e) => setFormTanggal(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:border-blue-600 cursor-pointer"
-                  />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
+                  {formMediaImages.length < MAX_LEAD_MEDIA_IMAGES && (
+                    <label
+                      className={`flex items-center gap-3 p-3 rounded-xl border-2 border-dashed transition-all cursor-pointer ${
+                        formMediaImages.length === 0 ? 'md:col-span-2 justify-center' : ''
+                      } ${
+                        isProcessingMedia
+                          ? 'border-blue-400 bg-blue-50/60 dark:bg-blue-950/30 opacity-75 pointer-events-none'
+                          : 'border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/70 hover:border-blue-500 hover:bg-blue-50/40 dark:hover:bg-blue-950/20'
+                      }`}
+                    >
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        disabled={isProcessingMedia}
+                        onChange={handleMediaImageUpload}
+                        className="hidden"
+                      />
+                      <ImagePlus className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0" />
+                      <div className="text-left">
+                        <div className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                          {isProcessingMedia
+                            ? 'Memproses gambar...'
+                            : `Pilih / Upload Gambar (${MAX_LEAD_MEDIA_IMAGES - formMediaImages.length} slot tersisa)`}
+                        </div>
+                        <div className="text-[10px] text-slate-400">
+                          JPG, PNG, WEBP &bull; Maksimal {MAX_LEAD_MEDIA_IMAGES} gambar
+                        </div>
+                      </div>
+                    </label>
+                  )}
+
+                  {formMediaImages.length > 0 && (
+                    <div
+                      className={`grid grid-cols-3 gap-2.5 ${
+                        formMediaImages.length >= MAX_LEAD_MEDIA_IMAGES ? 'md:col-span-2' : ''
+                      }`}
+                    >
+                      {formMediaImages.map((imgSrc, idx) => (
+                        <div
+                          key={idx}
+                          className="relative group h-20 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900"
+                        >
+                          <img
+                            src={imgSrc}
+                            alt={`Media Lead ${idx + 1}`}
+                            onClick={() =>
+                              setPreviewMediaState({
+                                images: formMediaImages,
+                                activeIndex: idx,
+                                title: formNama || 'Preview Media Lead',
+                              })
+                            }
+                            className="w-full h-full object-cover cursor-pointer"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveFormMedia(idx)}
+                            className="absolute top-1.5 right-1.5 p-1 rounded-lg bg-rose-600/90 hover:bg-rose-700 text-white shadow-xs cursor-pointer transition-colors"
+                            title="Hapus gambar"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              </div>
-
-              {/* 7. KETERANGAN */}
-              <div>
-                <label className="block text-slate-700 dark:text-slate-300 uppercase font-black mb-1">
-                  Keterangan
-                </label>
-                <textarea
-                  rows={2}
-                  placeholder="Input keterangan atau catatan..."
-                  value={formKeterangan}
-                  onChange={(e) => setFormKeterangan(e.target.value)}
-                  className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:border-blue-600 focus:outline-hidden"
-                />
               </div>
 
               {/* Action Buttons */}
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200/80 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="px-4 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold uppercase cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold cursor-pointer transition-colors"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-extrabold uppercase cursor-pointer"
+                  disabled={isProcessingMedia}
+                  className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold cursor-pointer shadow-xs transition-colors"
                 >
                   Simpan Lead
                 </button>
@@ -1331,35 +1560,37 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
 
       {/* Modal Konversi ke Customer SA */}
       {convertingLead && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#0F172A] border-2 border-emerald-500 max-w-md w-full p-5 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b pb-3 border-slate-200 dark:border-slate-800">
-              <h3 className="font-black text-slate-900 dark:text-white uppercase text-base flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-emerald-500" />
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#0F172A] rounded-2xl border border-emerald-300/80 dark:border-emerald-800/80 max-w-md w-full p-5 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b pb-3 border-slate-200/80 dark:border-slate-800">
+              <h3 className="font-bold text-slate-900 dark:text-white text-base flex items-center gap-2">
+                <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-500">
+                  <Sparkles className="w-4 h-4" />
+                </div>
                 <span>Konversi Lead ke SA (Aktif)</span>
               </h3>
               <button
                 onClick={() => setConvertingLead(null)}
-                className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleConfirmConvert} className="space-y-3 text-xs font-bold">
-              <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 text-slate-800 dark:text-slate-200">
-                <div className="font-extrabold">Customer: {convertingLead.namaCalonPelanggan || convertingLead.nomorHP}</div>
-                <div className="text-[10px] text-slate-500">HP: {convertingLead.nomorHP} | Sales: {convertingLead.assignedSales || currentUserName}</div>
+            <form onSubmit={handleConfirmConvert} className="space-y-3.5 text-xs font-medium">
+              <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 text-slate-800 dark:text-slate-200">
+                <div className="font-bold">Customer: {convertingLead.namaCalonPelanggan || convertingLead.nomorHP}</div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 font-mono">HP: {convertingLead.nomorHP} | Sales: {convertingLead.assignedSales || currentUserName}</div>
               </div>
 
               <div>
-                <label className="block text-slate-700 dark:text-slate-300 uppercase mb-1">
+                <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1.5">
                   Pilih Paket Internet
                 </label>
                 <select
                   value={convertPackageId}
                   onChange={(e) => setConvertPackageId(e.target.value)}
-                  className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white cursor-pointer"
+                  className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white cursor-pointer focus:border-blue-500 focus:outline-hidden"
                 >
                   {MASTER_PACKAGES.map((pkg) => (
                     <option key={pkg.id} value={pkg.id}>
@@ -1371,13 +1602,13 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-700 dark:text-slate-300 uppercase mb-1">
+                  <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1.5">
                     Periode Tagihan
                   </label>
                   <select
                     value={convertPeriode}
                     onChange={(e) => setConvertPeriode(e.target.value as BillingPeriod)}
-                    className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white cursor-pointer"
+                    className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white cursor-pointer focus:border-blue-500 focus:outline-hidden"
                   >
                     <option value="Bulanan">Bulanan</option>
                     <option value="Tahunan">Tahunan</option>
@@ -1385,7 +1616,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-slate-700 dark:text-slate-300 uppercase mb-1">
+                  <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1.5">
                     Tanggal Pasang
                   </label>
                   <input
@@ -1393,13 +1624,13 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     required
                     value={convertTanggalPasang}
                     onChange={(e) => setConvertTanggalPasang(e.target.value)}
-                    className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
+                    className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-hidden"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-700 dark:text-slate-300 uppercase mb-1">
+                <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1.5">
                   ID Pelanggan / Nomor Internet
                 </label>
                 <input
@@ -1407,21 +1638,21 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   required
                   value={convertNomorInternet}
                   onChange={(e) => setConvertNomorInternet(e.target.value)}
-                  className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-mono"
+                  className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-mono focus:border-blue-500 focus:outline-hidden"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200/80 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setConvertingLead(null)}
-                  className="px-4 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold uppercase cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold cursor-pointer transition-colors"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold uppercase flex items-center gap-1 cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
                 >
                   <Sparkles className="w-4 h-4" />
                   <span>Proses SA</span>
@@ -1434,29 +1665,31 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
 
       {/* Modal Jadwal Follow Up CS */}
       {schedulingLead && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#0F172A] border-2 border-blue-600 max-w-md w-full p-5 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b pb-3 border-slate-200 dark:border-slate-800">
-              <h3 className="font-black text-slate-900 dark:text-white uppercase text-base flex items-center gap-2">
-                <Clock className="w-5 h-5 text-blue-600" />
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#0F172A] rounded-2xl border border-slate-200/80 dark:border-slate-800 max-w-md w-full p-5 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b pb-3 border-slate-200/80 dark:border-slate-800">
+              <h3 className="font-bold text-slate-900 dark:text-white text-base flex items-center gap-2">
+                <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                  <Clock className="w-4 h-4" />
+                </div>
                 <span>Jadwalkan Follow Up CS</span>
               </h3>
               <button
                 onClick={() => setSchedulingLead(null)}
-                className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleConfirmSchedule} className="space-y-3 text-xs font-bold">
-              <div className="p-3 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 text-slate-800 dark:text-slate-200">
-                <div className="font-extrabold">Follow Up HP: {schedulingLead.nomorHP}</div>
+            <form onSubmit={handleConfirmSchedule} className="space-y-3.5 text-xs font-medium">
+              <div className="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-900/60 text-slate-800 dark:text-slate-200">
+                <div className="font-bold font-mono">Follow Up HP: {schedulingLead.nomorHP}</div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-700 dark:text-slate-300 uppercase mb-1">
+                  <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1.5">
                     Tanggal Follow Up
                   </label>
                   <input
@@ -1464,12 +1697,12 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     required
                     value={fuTanggal}
                     onChange={(e) => setFuTanggal(e.target.value)}
-                    className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
+                    className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-hidden"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-slate-700 dark:text-slate-300 uppercase mb-1">
+                  <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1.5">
                     Jam Follow Up
                   </label>
                   <input
@@ -1477,19 +1710,19 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     required
                     value={fuWaktu}
                     onChange={(e) => setFuWaktu(e.target.value)}
-                    className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
+                    className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-hidden"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-700 dark:text-slate-300 uppercase mb-1">
+                <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1.5">
                   Respon FU
                 </label>
                 <select
                   value={fuTipe}
                   onChange={(e) => setFuTipe(e.target.value as FollowUpType)}
-                  className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white cursor-pointer font-bold"
+                  className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white cursor-pointer font-semibold focus:border-blue-500 focus:outline-hidden"
                 >
                   <option value="-">-</option>
                   <option value="Mikir-mikir">Mikir-mikir</option>
@@ -1507,28 +1740,28 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
               </div>
 
               <div>
-                <label className="block text-slate-700 dark:text-slate-300 uppercase mb-1">
+                <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1.5">
                   Catatan Follow Up
                 </label>
                 <textarea
                   rows={2}
                   value={fuCatatan}
                   onChange={(e) => setFuCatatan(e.target.value)}
-                  className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
+                  className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:border-blue-500 focus:outline-hidden"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200/80 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setSchedulingLead(null)}
-                  className="px-4 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold uppercase cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold cursor-pointer transition-colors"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-extrabold uppercase cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold cursor-pointer shadow-xs transition-colors"
                 >
                   Simpan Agenda
                 </button>
@@ -1540,12 +1773,14 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
 
       {/* Modal Import Excel / CSV */}
       {isImportModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#0F172A] border-2 border-emerald-600 max-w-2xl w-full p-5 space-y-4 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="flex items-center justify-between border-b pb-3 border-slate-200 dark:border-slate-800 shrink-0">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#0F172A] rounded-2xl border border-emerald-300/80 dark:border-emerald-800/80 max-w-2xl w-full p-5 space-y-4 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="flex items-center justify-between border-b pb-3 border-slate-200/80 dark:border-slate-800 shrink-0">
               <div className="flex items-center gap-2">
-                <FileSpreadsheet className="w-5 h-5 text-emerald-600" />
-                <h3 className="font-black text-slate-900 dark:text-white uppercase text-base">
+                <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600">
+                  <FileSpreadsheet className="w-4 h-4" />
+                </div>
+                <h3 className="font-bold text-slate-900 dark:text-white text-base">
                   Import Data Leads (XLSX / CSV)
                 </h3>
               </div>
@@ -1556,35 +1791,35 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   setImportFileName('');
                   setImportError('');
                 }}
-                className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="overflow-y-auto space-y-4 flex-1 pr-1 text-xs">
               {/* Guidance Box */}
-              <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-slate-800 dark:text-slate-200 space-y-1.5">
-                <div className="flex items-center justify-between font-black text-emerald-800 dark:text-emerald-300">
+              <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 text-slate-800 dark:text-slate-200 space-y-1.5">
+                <div className="flex items-center justify-between font-bold text-emerald-800 dark:text-emerald-300">
                   <span className="flex items-center gap-1.5">
                     <Info className="w-4 h-4 text-emerald-600" /> Format Kolom Excel / CSV Diterima:
                   </span>
                   <button
                     type="button"
                     onClick={handleDownloadTemplate}
-                    className="text-[10px] bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-2 py-1 rounded-none flex items-center gap-1 cursor-pointer transition-all shadow-xs"
+                    className="text-[10px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2.5 py-1 rounded-lg flex items-center gap-1 cursor-pointer transition-all shadow-xs"
                   >
                     <Download className="w-3 h-3" />
                     <span>Download Template</span>
                   </button>
                 </div>
                 <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Header kolom yang otomatis dikenali: <code className="bg-emerald-100 dark:bg-emerald-900/60 px-1 py-0.5 font-bold">Tanggal</code> (Tanggal Kontak), <code className="bg-emerald-100 dark:bg-emerald-900/60 px-1 py-0.5 font-bold">No HP Customer</code> (Nomor Telepon), <code className="bg-emerald-100 dark:bg-emerald-900/60 px-1 py-0.5 font-bold">Remark</code> (Status Lead: Uncover, NBP, Interest, Not Interest, dll.), <code className="bg-emerald-100 dark:bg-emerald-900/60 px-1 py-0.5 font-bold">Source</code> (Ads Marcom FB = Qiscus FB, Live Chat = Qiscus Live Chat, Web = Qiscus Website), dan <code className="bg-emerald-100 dark:bg-emerald-900/60 px-1 py-0.5 font-bold">Note</code> (Keterangan).
+                  Header kolom yang otomatis dikenali: <code className="bg-emerald-100 dark:bg-emerald-900/60 px-1.5 py-0.5 rounded font-semibold">Tanggal</code> (Tanggal Kontak), <code className="bg-emerald-100 dark:bg-emerald-900/60 px-1.5 py-0.5 rounded font-semibold">No HP Customer</code> (Nomor Telepon), <code className="bg-emerald-100 dark:bg-emerald-900/60 px-1.5 py-0.5 rounded font-semibold">Remark</code> (Status Lead), <code className="bg-emerald-100 dark:bg-emerald-900/60 px-1.5 py-0.5 rounded font-semibold">Source</code> (Sumber), dan <code className="bg-emerald-100 dark:bg-emerald-900/60 px-1.5 py-0.5 rounded font-semibold">Note</code> (Keterangan).
                 </p>
               </div>
 
               {/* Upload Dropzone */}
-              <div className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 bg-slate-50 dark:bg-slate-900/50 p-6 text-center cursor-pointer transition-all relative">
+              <div className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 rounded-2xl bg-slate-50 dark:bg-slate-900/50 p-6 text-center cursor-pointer transition-all relative">
                 <input
                   type="file"
                   accept=".xlsx, .xls, .csv"
@@ -1592,7 +1827,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
                 />
                 <Upload className="w-8 h-8 text-emerald-600 mx-auto mb-2" />
-                <p className="font-extrabold text-slate-800 dark:text-slate-200 text-xs">
+                <p className="font-bold text-slate-800 dark:text-slate-200 text-xs">
                   {importFileName ? `File Terpilih: ${importFileName}` : 'Klik atau seret file .XLSX / .CSV ke sini'}
                 </p>
                 <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
@@ -1602,7 +1837,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
 
               {/* Error Message */}
               {importError && (
-                <div className="p-3 bg-rose-100 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs font-bold flex items-center gap-2">
+                <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-200 text-xs font-semibold flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{importError}</span>
                 </div>
@@ -1612,36 +1847,36 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
               {parsedImportLeads.length > 0 && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-extrabold text-slate-800 dark:text-slate-200 text-xs flex items-center gap-1.5">
+                    <span className="font-bold text-slate-800 dark:text-slate-200 text-xs flex items-center gap-1.5">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                       Pratinjau Data ({parsedImportLeads.length} Lead ditemukan):
                     </span>
                   </div>
 
-                  <div className="border border-slate-200 dark:border-slate-800 max-h-56 overflow-y-auto">
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 max-h-56 overflow-y-auto">
                     <table className="w-full text-left border-collapse text-[11px]">
-                      <thead className="bg-slate-100 dark:bg-slate-800 sticky top-0 font-extrabold uppercase text-slate-700 dark:text-slate-300">
+                      <thead className="bg-slate-100 dark:bg-slate-800 sticky top-0 font-bold text-slate-700 dark:text-slate-300">
                         <tr>
-                          <th className="p-2 border-b">No</th>
-                          <th className="p-2 border-b">Tanggal</th>
-                          <th className="p-2 border-b">No HP</th>
-                          <th className="p-2 border-b">Status (Remark)</th>
-                          <th className="p-2 border-b">Sumber</th>
-                          <th className="p-2 border-b">Keterangan (Note)</th>
+                          <th className="p-2 border-b border-slate-200 dark:border-slate-700">No</th>
+                          <th className="p-2 border-b border-slate-200 dark:border-slate-700">Tanggal</th>
+                          <th className="p-2 border-b border-slate-200 dark:border-slate-700">No HP</th>
+                          <th className="p-2 border-b border-slate-200 dark:border-slate-700">Status (Remark)</th>
+                          <th className="p-2 border-b border-slate-200 dark:border-slate-700">Sumber</th>
+                          <th className="p-2 border-b border-slate-200 dark:border-slate-700">Keterangan (Note)</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-200 dark:divide-slate-800 font-semibold text-slate-800 dark:text-slate-200">
+                      <tbody className="divide-y divide-slate-200 dark:divide-slate-800 font-medium text-slate-800 dark:text-slate-200">
                         {parsedImportLeads.slice(0, 15).map((lead, idx) => (
                           <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-900/50">
-                            <td className="p-2">{idx + 1}</td>
-                            <td className="p-2 whitespace-nowrap">{lead.tanggalKontak}</td>
-                            <td className="p-2 font-mono font-extrabold text-blue-600 dark:text-blue-400">{lead.nomorHP}</td>
+                            <td className="p-2 font-mono">{idx + 1}</td>
+                            <td className="p-2 whitespace-nowrap font-mono">{lead.tanggalKontak}</td>
+                            <td className="p-2 font-mono font-bold text-blue-600 dark:text-blue-400">{lead.nomorHP}</td>
                             <td className="p-2">
-                              <span className={`px-1.5 py-0.5 text-[9px] font-black border ${getStatusBadgeStyle(lead.statusSurvei)}`}>
+                              <span className={`px-2 py-0.5 rounded-md text-[9px] font-bold border ${getStatusBadgeStyle(lead.statusSurvei)}`}>
                                 {lead.statusSurvei}
                               </span>
                             </td>
-                            <td className="p-2 whitespace-nowrap text-[10px] font-extrabold uppercase">{lead.sumberLead}</td>
+                            <td className="p-2 whitespace-nowrap text-[10px] font-semibold">{lead.sumberLead}</td>
                             <td className="p-2 max-w-[200px] truncate text-slate-600 dark:text-slate-400" title={lead.keterangan}>
                               {lead.keterangan || '-'}
                             </td>
@@ -1660,7 +1895,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
             </div>
 
             {/* Modal Footer Actions */}
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800 shrink-0">
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200/80 dark:border-slate-800 shrink-0">
               <button
                 type="button"
                 onClick={() => {
@@ -1669,7 +1904,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   setImportFileName('');
                   setImportError('');
                 }}
-                className="px-4 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold uppercase text-xs cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs cursor-pointer transition-colors"
               >
                 Batal
               </button>
@@ -1677,7 +1912,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                 type="button"
                 disabled={parsedImportLeads.length === 0}
                 onClick={handleConfirmImport}
-                className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-400 text-white font-extrabold uppercase text-xs cursor-pointer flex items-center gap-1.5 shadow-md transition-all"
+                className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-400 text-white font-semibold text-xs cursor-pointer flex items-center gap-1.5 shadow-xs transition-all"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Proses Import ({parsedImportLeads.length} Lead)</span>
@@ -1689,14 +1924,14 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
 
       {/* Modal Konfirmasi Hapus Lead */}
       {deletingLead && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-[#0F172A] border-2 border-rose-500 max-w-sm w-full p-5 space-y-4 shadow-2xl">
-            <div className="flex items-center gap-3 border-b pb-3 border-slate-200 dark:border-slate-800">
-              <div className="p-2 bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-[#0F172A] rounded-2xl border border-rose-300/80 dark:border-rose-900/60 max-w-sm w-full p-5 space-y-4 shadow-2xl">
+            <div className="flex items-center gap-3 border-b pb-3 border-slate-200/80 dark:border-slate-800">
+              <div className="p-2 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200/80 dark:border-rose-900/60">
                 <Trash2 className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-black text-slate-900 dark:text-white uppercase text-sm">
+                <h3 className="font-bold text-slate-900 dark:text-white text-sm">
                   Konfirmasi Hapus Lead
                 </h3>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
@@ -1705,23 +1940,23 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
               </div>
             </div>
 
-            <div className="p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1 text-xs">
-              <div className="font-extrabold text-slate-800 dark:text-slate-200">
+            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-1 text-xs">
+              <div className="font-bold text-slate-800 dark:text-slate-200">
                 {deletingLead.namaCalonPelanggan || 'Customer'}
               </div>
-              <div className="font-mono text-blue-600 dark:text-blue-400 font-bold">
+              <div className="font-mono text-blue-600 dark:text-blue-400 font-semibold">
                 No HP: {deletingLead.nomorHP}
               </div>
               <div className="text-[11px] text-slate-500">
-                Status: <span className="font-bold">{deletingLead.statusSurvei}</span> | Area: {deletingLead.area || '-'}
+                Status: <span className="font-semibold">{deletingLead.statusSurvei}</span> | Area: {deletingLead.area || '-'}
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200/80 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => setDeletingLead(null)}
-                className="px-3.5 py-1.5 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold uppercase text-xs cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs cursor-pointer transition-colors"
               >
                 Batal
               </button>
@@ -1731,7 +1966,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   onDeleteLead(deletingLead.id);
                   setDeletingLead(null);
                 }}
-                className="px-4 py-1.5 bg-rose-600 hover:bg-rose-700 text-white font-extrabold uppercase text-xs cursor-pointer shadow-md transition-all flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs cursor-pointer shadow-xs transition-all flex items-center gap-1.5"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Ya, Hapus Lead</span>
@@ -1743,14 +1978,14 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
 
       {/* Modal Konfirmasi Hapus Massal Lead */}
       {isBulkDeleteModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-[#0F172A] border-2 border-rose-500 max-w-sm w-full p-5 space-y-4 shadow-2xl">
-            <div className="flex items-center gap-3 border-b pb-3 border-slate-200 dark:border-slate-800">
-              <div className="p-2 bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-[#0F172A] rounded-2xl border border-rose-300/80 dark:border-rose-900/60 max-w-sm w-full p-5 space-y-4 shadow-2xl">
+            <div className="flex items-center gap-3 border-b pb-3 border-slate-200/80 dark:border-slate-800">
+              <div className="p-2 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200/80 dark:border-rose-900/60">
                 <Trash2 className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-black text-slate-900 dark:text-white uppercase text-sm">
+                <h3 className="font-bold text-slate-900 dark:text-white text-sm">
                   Hapus {selectedLeadIds.length} Lead sekaligus?
                 </h3>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
@@ -1759,22 +1994,22 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
               </div>
             </div>
 
-            <div className="p-3 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 text-xs text-rose-700 dark:text-rose-300 font-bold">
+            <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-900/60 text-xs text-rose-700 dark:text-rose-300 font-semibold">
               Total {selectedLeadIds.length} item data lead terpilih akan dihapus dari sistem.
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200/80 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => setIsBulkDeleteModalOpen(false)}
-                className="px-3.5 py-1.5 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold uppercase text-xs cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs cursor-pointer transition-colors"
               >
                 Batal
               </button>
               <button
                 type="button"
                 onClick={handleConfirmBulkDelete}
-                className="px-4 py-1.5 bg-rose-600 hover:bg-rose-700 text-white font-extrabold uppercase text-xs cursor-pointer shadow-md transition-all flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs cursor-pointer shadow-xs transition-all flex items-center gap-1.5"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Ya, Hapus {selectedLeadIds.length} Lead</span>
@@ -1786,14 +2021,14 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
 
       {/* Modal Ubah Status Massal Lead */}
       {isBulkStatusModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-[#0F172A] border-2 border-blue-600 max-w-sm w-full p-5 space-y-4 shadow-2xl">
-            <div className="flex items-center gap-3 border-b pb-3 border-slate-200 dark:border-slate-800">
-              <div className="p-2 bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-[#0F172A] rounded-2xl border border-slate-200/80 dark:border-slate-800 max-w-sm w-full p-5 space-y-4 shadow-2xl">
+            <div className="flex items-center gap-3 border-b pb-3 border-slate-200/80 dark:border-slate-800">
+              <div className="p-2 rounded-xl bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200/80 dark:border-blue-900/60">
                 <Edit3 className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-black text-slate-900 dark:text-white uppercase text-sm">
+                <h3 className="font-bold text-slate-900 dark:text-white text-sm">
                   Ubah Status {selectedLeadIds.length} Lead
                 </h3>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
@@ -1803,13 +2038,13 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
             </div>
 
             <div className="space-y-2">
-              <label className="block text-xs font-black text-slate-700 dark:text-slate-300 uppercase">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                 Pilih Status Baru:
               </label>
               <select
                 value={bulkStatusValue}
                 onChange={(e) => setBulkStatusValue(e.target.value as LeadSurveyStatus)}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 text-xs font-black text-slate-900 dark:text-white focus:border-blue-600 cursor-pointer"
+                className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-white focus:border-blue-500 focus:outline-hidden cursor-pointer"
               >
                 {TABLE_EDIT_STATUSES.map((st) => (
                   <option key={st} value={st}>
@@ -1819,23 +2054,120 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
               </select>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200/80 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => setIsBulkStatusModalOpen(false)}
-                className="px-3.5 py-1.5 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold uppercase text-xs cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs cursor-pointer transition-colors"
               >
                 Batal
               </button>
               <button
                 type="button"
                 onClick={handleConfirmBulkStatusChange}
-                className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold uppercase text-xs cursor-pointer shadow-md transition-all flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs cursor-pointer shadow-xs transition-all flex items-center gap-1.5"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Terapkan ke {selectedLeadIds.length} Lead</span>
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Preview Media Gambar Lead */}
+      {previewMediaState && (
+        <div
+          onClick={() => setPreviewMediaState(null)}
+          className="fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white dark:bg-[#0F172A] rounded-2xl border border-slate-200/80 dark:border-slate-800 max-w-2xl w-full p-4 space-y-3 shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b pb-2.5 border-slate-200/80 dark:border-slate-800">
+              <div className="flex items-center gap-2 min-w-0">
+                <ImageIcon className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+                <span className="font-bold text-sm text-slate-900 dark:text-white truncate">
+                  {previewMediaState.title}
+                </span>
+                <span className="text-[11px] font-mono text-slate-500 shrink-0">
+                  ({previewMediaState.activeIndex + 1}/{previewMediaState.images.length})
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewMediaState(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="relative bg-slate-100 dark:bg-slate-900 rounded-xl overflow-hidden flex items-center justify-center min-h-[260px] max-h-[65vh]">
+              <img
+                src={previewMediaState.images[previewMediaState.activeIndex]}
+                alt={`Preview ${previewMediaState.activeIndex + 1}`}
+                className="max-h-[65vh] w-auto object-contain"
+              />
+              {previewMediaState.images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPreviewMediaState((prev) =>
+                        prev
+                          ? {
+                              ...prev,
+                              activeIndex: (prev.activeIndex - 1 + prev.images.length) % prev.images.length,
+                            }
+                          : null
+                      )
+                    }
+                    className="absolute left-2.5 top-1/2 -translate-y-1/2 p-2 rounded-xl bg-slate-950/60 hover:bg-slate-950/85 text-white cursor-pointer transition-colors"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPreviewMediaState((prev) =>
+                        prev
+                          ? {
+                              ...prev,
+                              activeIndex: (prev.activeIndex + 1) % prev.images.length,
+                            }
+                          : null
+                      )
+                    }
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-2 rounded-xl bg-slate-950/60 hover:bg-slate-950/85 text-white cursor-pointer transition-colors"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </>
+              )}
+            </div>
+
+            {previewMediaState.images.length > 1 && (
+              <div className="flex items-center justify-center gap-2 pt-1">
+                {previewMediaState.images.map((src, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() =>
+                      setPreviewMediaState((prev) => (prev ? { ...prev, activeIndex: idx } : null))
+                    }
+                    className={`w-12 h-12 rounded-lg overflow-hidden border-2 cursor-pointer transition-all ${
+                      idx === previewMediaState.activeIndex
+                        ? 'border-blue-600 ring-2 ring-blue-500/30'
+                        : 'border-slate-200 dark:border-slate-700 opacity-70 hover:opacity-100'
+                    }`}
+                  >
+                    <img src={src} alt={`Thumb ${idx + 1}`} className="w-full h-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

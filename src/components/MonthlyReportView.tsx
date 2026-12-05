@@ -140,17 +140,17 @@ const MiniMonthCalendar: React.FC<{ summary: MonthSummaryData }> = ({ summary })
   }, [daysMap]);
 
   return (
-    <div className="mt-2 p-2 bg-slate-50/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-none w-fit">
-      <div className="text-[9px] font-black uppercase text-slate-500 dark:text-slate-400 mb-1 flex items-center justify-between gap-3">
+    <div className="mt-2 p-2.5 bg-slate-50/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-xl w-fit">
+      <div className="text-[9px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5 flex items-center justify-between gap-3">
         <span>Kalender Pemasangan</span>
-        <span className="text-[8px] text-lime-600 dark:text-lime-400 font-extrabold flex items-center gap-1">
+        <span className="text-[8px] text-lime-600 dark:text-lime-400 font-bold flex items-center gap-1">
           <span className="w-1.5 h-1.5 rounded-full bg-[#a3e635] inline-block" />
           {totalInstalledDays} Hari Ada Pasang
         </span>
       </div>
 
       {/* Weekday Labels (Sun-Sat) */}
-      <div className="grid grid-cols-7 gap-0.5 text-center font-black text-[8px] uppercase text-slate-400 mb-1">
+      <div className="grid grid-cols-7 gap-0.5 text-center font-bold text-[8px] uppercase text-slate-400 mb-1">
         <div>M</div>
         <div>S</div>
         <div>S</div>
@@ -161,7 +161,7 @@ const MiniMonthCalendar: React.FC<{ summary: MonthSummaryData }> = ({ summary })
       </div>
 
       {/* Calendar Grid 1..31 */}
-      <div className="grid grid-cols-7 gap-0.5">
+      <div className="grid grid-cols-7 gap-1">
         {/* Empty Offset Cells */}
         {Array.from({ length: startOffset }).map((_, i) => (
           <div key={`off-${i}`} className="w-5 h-5 opacity-0" />
@@ -183,9 +183,9 @@ const MiniMonthCalendar: React.FC<{ summary: MonthSummaryData }> = ({ summary })
           return (
             <div key={d} className="relative group">
               <div
-                className={`w-5 h-5 flex items-center justify-center text-[9px] font-mono transition-all ${
+                className={`w-5 h-5 rounded-md flex items-center justify-center text-[9px] font-mono transition-all ${
                   hasInstalls
-                    ? 'bg-[#a3e635] text-slate-950 font-black border border-lime-600 shadow-xs cursor-pointer hover:scale-110 z-10'
+                    ? 'bg-[#a3e635] text-slate-950 font-bold border border-lime-500 shadow-xs cursor-pointer hover:scale-110 z-10'
                     : 'bg-white dark:bg-slate-800/80 text-slate-400 dark:text-slate-500 border border-slate-200/80 dark:border-slate-800'
                 }`}
               >
@@ -195,21 +195,21 @@ const MiniMonthCalendar: React.FC<{ summary: MonthSummaryData }> = ({ summary })
               {/* Hover Popover Tooltip */}
               {hasInstalls && (
                 <div
-                  className={`absolute hidden group-hover:block z-50 w-60 p-2.5 bg-slate-900 dark:bg-slate-950 text-white border-2 border-[#a3e635] shadow-2xl pointer-events-none bottom-full mb-1 ${horizPosClass} animate-in fade-in zoom-in-95 duration-100`}
+                  className={`absolute hidden group-hover:block z-50 w-60 p-3 rounded-xl bg-slate-900 dark:bg-slate-950 text-white border border-lime-400/60 shadow-2xl pointer-events-none bottom-full mb-1.5 ${horizPosClass} animate-in fade-in zoom-in-95 duration-100`}
                 >
-                  <div className="flex items-center justify-between pb-1 border-b border-slate-800 mb-1.5">
-                    <span className="font-extrabold text-[11px] text-[#a3e635]">
+                  <div className="flex items-center justify-between pb-1.5 border-b border-slate-800 mb-2">
+                    <span className="font-bold text-[11px] text-[#a3e635]">
                       {d} {monthName} {year}
                     </span>
-                    <span className="px-1.5 py-0.2 bg-[#a3e635] text-slate-950 font-black text-[9px] uppercase">
+                    <span className="px-2 py-0.5 rounded-md bg-[#a3e635] text-slate-950 font-bold text-[9px]">
                       {dayItems.length} Pemasangan
                     </span>
                   </div>
-                  <div className="space-y-1 max-h-36 overflow-y-auto pr-0.5">
+                  <div className="space-y-1.5 max-h-36 overflow-y-auto pr-0.5">
                     {dayItems.map((item) => (
-                      <div key={item.id} className="p-1.5 bg-slate-800 border border-slate-700 text-[10px]">
-                        <div className="font-black text-white truncate">{item.namaPelanggan}</div>
-                        <div className="font-mono text-blue-400 font-bold text-[9px]">
+                      <div key={item.id} className="p-2 rounded-lg bg-slate-800/90 border border-slate-700/80 text-[10px]">
+                        <div className="font-bold text-white truncate">{item.namaPelanggan}</div>
+                        <div className="font-mono text-blue-400 font-semibold text-[9px]">
                           ID: {item.nomorInternet}
                         </div>
                         <div className="text-slate-300 text-[9px]">
@@ -526,22 +526,22 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
   return (
     <div className="space-y-6 pb-12 animate-in fade-in duration-200">
       {/* Top Banner & Header */}
-      <div className="bg-white dark:bg-[#0F172A] p-5 sm:p-6 rounded-none border-2 border-slate-200 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#0F172A] p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-none bg-blue-600/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center border-2 border-blue-500/30 shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-blue-600/10 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-500/20 shrink-0">
             <FileText className="w-6 h-6 stroke-[2]" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight uppercase">
-                Report Revenue & SA Bulanan
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+                Report Revenue &amp; SA Bulanan
               </h2>
-              <span className="px-2.5 py-0.5 rounded-none bg-blue-100 dark:bg-blue-950/80 text-blue-800 dark:text-blue-300 font-extrabold text-[10px] border border-blue-300 dark:border-blue-800 uppercase">
-                Rekap Total Multi-Bulan
+              <span className="px-2.5 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 font-semibold text-[10px] border border-blue-200 dark:border-blue-800/60">
+                Rekap Multi-Bulan
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Lihat performa Total SA (Sales Active / Closing), Gross Revenue, Net Revenue, dan Estimasi Komisi per bulan tanpa perlu filter manual satu per satu.
+              Pantau performa Total SA, Gross Revenue, Net Revenue, dan Estimasi Komisi per bulan secara otomatis.
             </p>
           </div>
         </div>
@@ -556,17 +556,17 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
               }
               handleExportSummaryCSV();
             }}
-            className="flex items-center gap-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-none border-2 border-emerald-700 transition-colors cursor-pointer uppercase shadow-xs"
+            className="flex items-center gap-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer shadow-xs"
             title={isLoggedIn ? "Export CSV Rekap Bulanan" : "Fitur Terkunci (Khusus Akun Login)"}
           >
             <Download className="w-4 h-4" />
-            <span className="hidden sm:inline">Export CSV Summary</span>
+            <span className="hidden sm:inline">Export CSV</span>
             {!isLoggedIn && <Lock className="w-3.5 h-3.5 text-amber-300 ml-0.5 shrink-0" />}
           </button>
 
           <button
             onClick={handlePrintReport}
-            className="flex items-center gap-2 px-3.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs rounded-none border-2 border-slate-300 dark:border-slate-700 transition-colors cursor-pointer uppercase"
+            className="flex items-center gap-2 px-3.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-xl border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
             title="Cetak Laporan"
           >
             <Printer className="w-4 h-4" />
@@ -579,28 +579,28 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
       <div className="flex items-center justify-between px-1">
         <div className="flex items-center gap-2">
           <Calendar className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-          <h3 className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 tracking-wider">
-            METRIK PERFORMA BULAN BERJALAN ({currentMonthSummary.monthName.toUpperCase()} {currentMonthSummary.year})
+          <h3 className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300 tracking-wider">
+            Metrik Performa Bulan Berjalan ({currentMonthSummary.monthName} {currentMonthSummary.year})
           </h3>
         </div>
-        <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase">
-          (Data Card Mengikuti Bulan Berjalan)
+        <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
+          Otomatis mengikuti bulan berjalan
         </span>
       </div>
 
       {/* Unified Summary Cards - Following Current Month (Bulan Berjalan) */}
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 xl:grid-cols-8 gap-3">
         {/* Card 1: Total SA (Sales Active) */}
-        <div className="bg-white dark:bg-[#0F172A] p-3.5 rounded-none border-2 border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between space-y-2">
+        <div className="bg-white dark:bg-[#0F172A] p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex flex-col justify-between space-y-2">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-            <span className="text-[10px] font-bold uppercase tracking-wider">Total SA</span>
-            <div className="p-1.5 rounded-none bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+            <span className="text-[10px] font-semibold uppercase tracking-wider">Total SA</span>
+            <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
               <Users className="w-3.5 h-3.5" />
             </div>
           </div>
           <div>
-            <div className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-              {currentMonthSummary.totalSAActive} <span className="text-xs font-medium text-slate-500">Pelanggan</span>
+            <div className="text-base sm:text-lg font-bold font-mono text-slate-900 dark:text-white">
+              {currentMonthSummary.totalSAActive} <span className="text-xs font-sans font-medium text-slate-500">SA</span>
             </div>
             <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 truncate">
               SA Aktif ({currentMonthSummary.monthName})
@@ -609,15 +609,15 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
         </div>
 
         {/* Card 2: Total Gross Revenue */}
-        <div className="bg-white dark:bg-[#0F172A] p-3.5 rounded-none border-2 border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between space-y-2">
+        <div className="bg-white dark:bg-[#0F172A] p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex flex-col justify-between space-y-2">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-            <span className="text-[10px] font-bold uppercase tracking-wider">Gross Revenue</span>
-            <div className="p-1.5 rounded-none bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <span className="text-[10px] font-semibold uppercase tracking-wider">Gross Rev</span>
+            <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
               <DollarSign className="w-3.5 h-3.5" />
             </div>
           </div>
           <div>
-            <div className="text-base sm:text-lg font-black text-slate-900 dark:text-white truncate">
+            <div className="text-sm sm:text-base font-bold font-mono text-slate-900 dark:text-white truncate">
               {formatRupiah(currentMonthSummary.totalGrossRevenue)}
             </div>
             <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 truncate">
@@ -627,15 +627,15 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
         </div>
 
         {/* Card 3: Total Net Revenue */}
-        <div className="bg-white dark:bg-[#0F172A] p-3.5 rounded-none border-2 border-blue-200 dark:border-blue-900/60 bg-blue-50/20 dark:bg-blue-950/10 shadow-xs flex flex-col justify-between space-y-2">
+        <div className="p-3.5 rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-blue-50/40 dark:bg-blue-950/20 shadow-xs flex flex-col justify-between space-y-2">
           <div className="flex items-center justify-between text-blue-600 dark:text-blue-400">
-            <span className="text-[10px] font-bold uppercase tracking-wider">Net Revenue</span>
-            <div className="p-1.5 rounded-none bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+            <span className="text-[10px] font-semibold uppercase tracking-wider">Net Rev</span>
+            <div className="p-1.5 rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/25">
               <TrendingUp className="w-3.5 h-3.5" />
             </div>
           </div>
           <div>
-            <div className="text-base sm:text-lg font-black text-blue-600 dark:text-blue-400 truncate">
+            <div className="text-sm sm:text-base font-bold font-mono text-blue-600 dark:text-blue-400 truncate">
               {formatRupiah(currentMonthSummary.totalNetRevenue)}
             </div>
             <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 truncate">
@@ -645,37 +645,37 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
         </div>
 
         {/* Card 4: Komisi Tahunan */}
-        <div className="bg-white dark:bg-[#0F172A] p-3.5 rounded-none border-2 border-amber-300 dark:border-amber-800/80 bg-amber-50/25 dark:bg-amber-950/20 shadow-xs flex flex-col justify-between space-y-2">
+        <div className="p-3.5 rounded-2xl border border-amber-200/80 dark:border-amber-800/60 bg-amber-50/40 dark:bg-amber-950/20 shadow-xs flex flex-col justify-between space-y-2">
           <div className="flex items-center justify-between text-amber-600 dark:text-amber-400">
-            <span className="text-[10px] font-bold uppercase tracking-wider">Komisi Tahunan</span>
-            <div className="p-1.5 rounded-none bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+            <span className="text-[10px] font-semibold uppercase tracking-wider">Tahunan</span>
+            <div className="p-1.5 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25">
               <Calendar className="w-3.5 h-3.5" />
             </div>
           </div>
           <div>
-            <div className="text-base sm:text-lg font-black text-amber-600 dark:text-amber-400 truncate">
+            <div className="text-sm sm:text-base font-bold font-mono text-amber-600 dark:text-amber-400 truncate">
               {formatRupiah(currentMonthSummary.totalKomisiTahunan)}
             </div>
-            <p className="text-[10px] text-amber-700 dark:text-amber-300 font-extrabold mt-0.5 truncate">
+            <p className="text-[10px] text-amber-700 dark:text-amber-300 font-semibold mt-0.5 truncate">
               {currentMonthSummary.totalKomisiTahunan > 0 ? `+200rb x ${currentMonthSummary.totalKomisiTahunan / 200000} Paket` : '0 Paket Tahunan'}
             </p>
           </div>
         </div>
 
         {/* Card 5: Total Komisi */}
-        <div className="bg-white dark:bg-[#0F172A] p-3.5 rounded-none border-2 border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/20 dark:bg-emerald-950/10 shadow-xs flex flex-col justify-between space-y-2">
+        <div className="p-3.5 rounded-2xl border border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/40 dark:bg-emerald-950/20 shadow-xs flex flex-col justify-between space-y-2">
           <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400">
-            <span className="text-[10px] font-bold uppercase tracking-wider">Total Komisi</span>
-            <div className="p-1.5 rounded-none bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+            <span className="text-[10px] font-semibold uppercase tracking-wider">Total Komisi</span>
+            <div className="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
               <Award className="w-3.5 h-3.5" />
             </div>
           </div>
           <div>
-            <div className="text-base sm:text-lg font-black text-emerald-600 dark:text-emerald-400 truncate">
+            <div className="text-sm sm:text-base font-bold font-mono text-emerald-600 dark:text-emerald-400 truncate">
               {formatRupiah(currentMonthSummary.totalKomisi)}
             </div>
             {currentMonthSummary.totalKomisiTahunan > 0 ? (
-              <p className="text-[9px] text-emerald-700 dark:text-emerald-300 font-extrabold mt-0.5 whitespace-nowrap truncate" title={`+${formatRupiah(currentMonthSummary.totalKomisiTahunan)} (Komisi Tahunan)`}>
+              <p className="text-[9px] text-emerald-700 dark:text-emerald-300 font-semibold mt-0.5 whitespace-nowrap truncate" title={`+${formatRupiah(currentMonthSummary.totalKomisiTahunan)} (Komisi Tahunan)`}>
                 +{formatRupiah(currentMonthSummary.totalKomisiTahunan)} (Tahunan)
               </p>
             ) : (
@@ -687,13 +687,13 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
         </div>
 
         {/* Card 6: Insentif 25% */}
-        <div className="bg-white dark:bg-[#0F172A] p-3.5 rounded-none border-2 border-amber-200 dark:border-amber-900/60 bg-amber-50/20 dark:bg-amber-950/10 shadow-xs flex flex-col justify-between space-y-2">
+        <div className="p-3.5 rounded-2xl border border-amber-200/80 dark:border-amber-900/60 bg-amber-50/30 dark:bg-amber-950/15 shadow-xs flex flex-col justify-between space-y-2">
           <div className="flex items-center justify-between text-amber-600 dark:text-amber-400">
-            <span className="text-[10px] font-bold uppercase tracking-wider">Insentif 25%</span>
-            <span className="px-1.5 py-0.5 rounded-none bg-amber-100 dark:bg-amber-900/40 font-bold border border-amber-300 dark:border-amber-800 text-[10px]">25%</span>
+            <span className="text-[10px] font-semibold uppercase tracking-wider">Insentif</span>
+            <span className="px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/40 font-bold border border-amber-200 dark:border-amber-800/60 text-[10px]">25%</span>
           </div>
           <div>
-            <div className="text-base sm:text-lg font-black text-amber-700 dark:text-amber-300 truncate">
+            <div className="text-sm sm:text-base font-bold font-mono text-amber-700 dark:text-amber-300 truncate">
               {formatRupiah(currentMonthSummary.totalNetRevenue * 0.25)}
             </div>
             <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 truncate">
@@ -703,13 +703,13 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
         </div>
 
         {/* Card 7: Insentif 30% */}
-        <div className="bg-white dark:bg-[#0F172A] p-3.5 rounded-none border-2 border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/20 dark:bg-indigo-950/10 shadow-xs flex flex-col justify-between space-y-2">
+        <div className="p-3.5 rounded-2xl border border-indigo-200/80 dark:border-indigo-900/60 bg-indigo-50/30 dark:bg-indigo-950/15 shadow-xs flex flex-col justify-between space-y-2">
           <div className="flex items-center justify-between text-indigo-600 dark:text-indigo-400">
-            <span className="text-[10px] font-bold uppercase tracking-wider">Insentif 30%</span>
-            <span className="px-1.5 py-0.5 rounded-none bg-indigo-100 dark:bg-indigo-900/40 font-bold border border-indigo-300 dark:border-indigo-800 text-[10px]">30%</span>
+            <span className="text-[10px] font-semibold uppercase tracking-wider">Insentif</span>
+            <span className="px-1.5 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-900/40 font-bold border border-indigo-200 dark:border-indigo-800/60 text-[10px]">30%</span>
           </div>
           <div>
-            <div className="text-base sm:text-lg font-black text-indigo-700 dark:text-indigo-300 truncate">
+            <div className="text-sm sm:text-base font-bold font-mono text-indigo-700 dark:text-indigo-300 truncate">
               {formatRupiah(currentMonthSummary.totalNetRevenue * 0.30)}
             </div>
             <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 truncate">
@@ -719,13 +719,13 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
         </div>
 
         {/* Card 8: Insentif 35% */}
-        <div className="bg-white dark:bg-[#0F172A] p-3.5 rounded-none border-2 border-teal-200 dark:border-teal-900/60 bg-teal-50/20 dark:bg-teal-950/10 shadow-xs flex flex-col justify-between space-y-2">
-          <div className="flex items-center justify-between text-teal-600 dark:text-teal-400">
-            <span className="text-[10px] font-bold uppercase tracking-wider">Insentif 35%</span>
-            <span className="px-1.5 py-0.5 rounded-none bg-teal-100 dark:bg-teal-900/40 font-bold border border-teal-300 dark:border-teal-800 text-[10px]">35%</span>
+        <div className="p-3.5 rounded-2xl border border-cyan-200/80 dark:border-cyan-900/60 bg-cyan-50/30 dark:bg-cyan-950/15 shadow-xs flex flex-col justify-between space-y-2">
+          <div className="flex items-center justify-between text-cyan-600 dark:text-cyan-400">
+            <span className="text-[10px] font-semibold uppercase tracking-wider">Insentif</span>
+            <span className="px-1.5 py-0.5 rounded-md bg-cyan-100 dark:bg-cyan-900/40 font-bold border border-cyan-200 dark:border-cyan-800/60 text-[10px]">35%</span>
           </div>
           <div>
-            <div className="text-base sm:text-lg font-black text-teal-700 dark:text-teal-300 truncate">
+            <div className="text-sm sm:text-base font-bold font-mono text-cyan-700 dark:text-cyan-300 truncate">
               {formatRupiah(currentMonthSummary.totalNetRevenue * 0.35)}
             </div>
             <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 truncate">
@@ -736,26 +736,26 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
       </div>
 
       {/* Main Table Section */}
-      <div className="bg-white dark:bg-[#0F172A] rounded-none border-2 border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+      <div className="bg-white dark:bg-[#0F172A] rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs overflow-hidden">
         {/* Table Filter Controls Header */}
-        <div className="p-4 sm:p-5 border-b-2 border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-slate-900/50">
+        <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/60 dark:bg-slate-900/50">
           <div className="flex items-center gap-2">
             <BarChart2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-            <h3 className="font-extrabold text-sm text-slate-900 dark:text-slate-100 uppercase tracking-wide">
-              Tabel Rekap Revenue & SA Per Bulan
+            <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
+              Tabel Rekap Revenue &amp; SA Per Bulan
             </h3>
-            <span className="text-xs text-slate-400 font-mono">({monthlySummaries.length} Bulan Terdaftar)</span>
+            <span className="text-xs text-slate-400 font-mono">({monthlySummaries.length} Bulan)</span>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1 uppercase">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1">
               <Filter className="w-3.5 h-3.5" />
               Filter Tahun:
             </span>
             <select
               value={selectedYearFilter}
               onChange={(e) => setSelectedYearFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-none border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-hidden focus:border-blue-600 uppercase"
+              className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-hidden focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 cursor-pointer"
             >
               <option value="ALL">Semua Tahun</option>
               {availableYears.map((y) => (
@@ -784,7 +784,7 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="bg-slate-100/70 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-extrabold uppercase tracking-wider text-[11px]">
+                <tr className="bg-slate-50/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-semibold text-[11px]">
                   <th className="px-4 py-3.5">Periode Bulan</th>
                   <th className="px-4 py-3.5 text-center">Total SA (Closing)</th>
                   <th className="px-4 py-3.5 text-right">Gross Revenue</th>
@@ -795,14 +795,14 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
                   <th className="px-4 py-3.5 text-center">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-medium text-slate-800 dark:text-slate-200">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 font-medium text-slate-800 dark:text-slate-200">
                 {monthlySummaries.map((m) => (
                   <tr
                     key={m.monthYearKey}
                     className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
                   >
                     <td className="px-4 py-3.5 align-top">
-                      <div className="font-extrabold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+                      <div className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
                         <Calendar className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
                         <span>
                           {m.monthName} {m.year}
@@ -811,7 +811,7 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
                       <MiniMonthCalendar summary={m} />
                     </td>
                     <td className="px-4 py-3.5 text-center">
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-none bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900 text-blue-700 dark:text-blue-300 font-black text-xs">
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-900 text-blue-700 dark:text-blue-300 font-bold text-xs">
                         <Users className="w-3.5 h-3.5" />
                         <span>{m.totalSAActive} SA Aktif</span>
                         {m.totalSAAll > m.totalSAActive && (
@@ -831,14 +831,14 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
                       {formatRupiah(m.totalNetRevenue)}
                     </td>
                     <td className="px-4 py-3.5 text-center">
-                      <span className="px-2.5 py-1 rounded-none bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 font-extrabold text-[11px]">
+                      <span className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 font-semibold text-[11px]">
                         {m.tierName} ({m.inc1Percent}%)
                       </span>
                     </td>
-                    <td className="px-4 py-3.5 text-right font-mono font-black text-emerald-600 dark:text-emerald-400 text-sm">
+                    <td className="px-4 py-3.5 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400 text-sm">
                       <div>{formatRupiah(m.totalKomisi)}</div>
                       {m.totalKomisiTahunan > 0 && (
-                        <div className="text-[9px] text-amber-600 dark:text-amber-400 font-extrabold whitespace-nowrap truncate">
+                        <div className="text-[9px] text-amber-600 dark:text-amber-400 font-semibold whitespace-nowrap truncate">
                           +{formatRupiah(m.totalKomisiTahunan)} (Komisi Tahunan)
                         </div>
                       )}
@@ -849,7 +849,7 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
                           setSelectedDetail(m);
                           setModalSearchQuery('');
                         }}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-none bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-[11px] transition-all cursor-pointer uppercase shadow-xs"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-[11px] transition-all cursor-pointer shadow-xs"
                         title="Buka detail transaksi bulan ini"
                       >
                         <span>Lihat Detail</span>
@@ -861,23 +861,23 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
               </tbody>
               {/* Table Footer Totals */}
               <tfoot>
-                <tr className="bg-slate-100 dark:bg-slate-900 font-extrabold text-slate-900 dark:text-white border-t-2 border-slate-300 dark:border-slate-700">
-                  <td className="px-4 py-4">GRAND TOTAL REKAP</td>
-                  <td className="px-4 py-4 text-center font-black text-blue-600 dark:text-blue-400 text-sm">
+                <tr className="bg-slate-100/90 dark:bg-slate-900 font-bold text-slate-900 dark:text-white border-t border-slate-200 dark:border-slate-700">
+                  <td className="px-4 py-4">Grand Total Rekap</td>
+                  <td className="px-4 py-4 text-center font-bold font-mono text-blue-600 dark:text-blue-400 text-sm">
                     {grandTotals.totalSA} SA
                   </td>
                   <td className="px-4 py-4 text-right font-mono">{formatRupiah(grandTotals.totalGross)}</td>
                   <td className="px-4 py-4 text-right font-mono text-slate-400">
                     {formatRupiah(grandTotals.totalGross * 0.11)}
                   </td>
-                  <td className="px-4 py-4 text-right font-mono font-black text-blue-600 dark:text-blue-400">
+                  <td className="px-4 py-4 text-right font-mono font-bold text-blue-600 dark:text-blue-400">
                     {formatRupiah(grandTotals.totalNet)}
                   </td>
                   <td className="px-4 py-4 text-center text-slate-400">-</td>
-                  <td className="px-4 py-4 text-right font-mono font-black text-emerald-600 dark:text-emerald-400 text-base">
+                  <td className="px-4 py-4 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400 text-base">
                     <div>{formatRupiah(grandTotals.totalKomisi)}</div>
                     {grandTotals.totalKomisiTahunan > 0 && (
-                      <div className="text-[9px] text-amber-600 dark:text-amber-400 font-extrabold whitespace-nowrap truncate">
+                      <div className="text-[9px] text-amber-600 dark:text-amber-400 font-semibold whitespace-nowrap truncate">
                         +{formatRupiah(grandTotals.totalKomisiTahunan)} (Komisi Tahunan)
                       </div>
                     )}
@@ -892,20 +892,20 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
 
       {/* MONTH DETAIL MODAL */}
       {selectedDetail && (
-        <div className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-          <div className="bg-white dark:bg-[#0F172A] border-2 border-slate-200 dark:border-slate-800 w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl rounded-none animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+          <div className="bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800 w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl rounded-2xl overflow-hidden animate-in zoom-in-95 duration-200">
             {/* Modal Header */}
-            <div className="p-4 sm:p-5 border-b-2 border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-900 shrink-0">
+            <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900/70 shrink-0">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-blue-600 text-white rounded-none border border-blue-700">
+                <div className="p-2.5 bg-blue-600 text-white rounded-xl shadow-xs">
                   <Calendar className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white uppercase tracking-wide">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
                       Detail Laporan - {selectedDetail.monthName} {selectedDetail.year}
                     </h3>
-                    <span className="px-2 py-0.5 bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 font-black text-[10px] border border-blue-300 dark:border-blue-800 uppercase">
+                    <span className="px-2.5 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 font-semibold text-[10px] border border-blue-200 dark:border-blue-800/60">
                       {selectedDetail.totalSAActive} SA Aktif
                     </span>
                   </div>
@@ -917,7 +917,7 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
 
               <button
                 onClick={() => setSelectedDetail(null)}
-                className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -928,53 +928,53 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
               {/* Top 4 Summary Cards inside Modal */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {/* Card 1: Total SA */}
-                <div className="p-3.5 bg-blue-50/60 dark:bg-blue-950/30 border-2 border-blue-200 dark:border-blue-900 flex flex-col justify-between">
-                  <span className="text-[10px] font-extrabold text-blue-700 dark:text-blue-300 uppercase tracking-wider">
+                <div className="p-3.5 rounded-xl bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/60 flex flex-col justify-between">
+                  <span className="text-[10px] font-semibold text-blue-700 dark:text-blue-300 uppercase tracking-wider">
                     Total SA (Sales Active)
                   </span>
-                  <div className="text-xl font-black text-slate-900 dark:text-white mt-1">
-                    {selectedDetail.totalSAActive} <span className="text-xs font-bold text-slate-500">SA Aktif</span>
+                  <div className="text-xl font-bold font-mono text-slate-900 dark:text-white mt-1">
+                    {selectedDetail.totalSAActive} <span className="text-xs font-sans font-semibold text-slate-500">SA Aktif</span>
                   </div>
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 font-bold">
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 font-medium">
                     Dari total {selectedDetail.totalSAAll} transaksi pasang
                   </p>
                 </div>
 
                 {/* Card 2: Revenue Bersih (Net Revenue) */}
-                <div className="p-3.5 bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 flex flex-col justify-between">
-                  <span className="text-[10px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between">
+                  <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                     Revenue Bersih (Net Rev)
                   </span>
-                  <div className="text-xl font-black text-blue-600 dark:text-blue-400 mt-1 font-mono">
+                  <div className="text-xl font-bold text-blue-600 dark:text-blue-400 mt-1 font-mono">
                     {formatRupiah(selectedDetail.totalNetRevenue)}
                   </div>
-                  <p className="text-[10px] text-slate-400 mt-1 font-bold">
+                  <p className="text-[10px] text-slate-400 mt-1 font-medium">
                     Excl. PPN ({formatRupiah(selectedDetail.totalGrossRevenue)} Gross)
                   </p>
                 </div>
 
                 {/* Card 3: Tier Sales */}
-                <div className="p-3.5 bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 flex flex-col justify-between">
-                  <span className="text-[10px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between">
+                  <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                     Tier Sales
                   </span>
-                  <div className="text-lg font-black text-emerald-600 dark:text-emerald-400 mt-1 uppercase">
+                  <div className="text-lg font-bold text-emerald-600 dark:text-emerald-400 mt-1">
                     {selectedDetail.tierName} ({selectedDetail.inc1Percent}%)
                   </div>
-                  <p className="text-[10px] text-slate-400 mt-1 font-bold">
-                    Berdasarkan {selectedDetail.totalSAActive} SA & Net Revenue
+                  <p className="text-[10px] text-slate-400 mt-1 font-medium">
+                    Berdasarkan {selectedDetail.totalSAActive} SA &amp; Net Revenue
                   </p>
                 </div>
 
                 {/* Card 4: Total Estimasi Komisi */}
-                <div className="p-3.5 bg-emerald-50/60 dark:bg-emerald-950/30 border-2 border-emerald-200 dark:border-emerald-900 flex flex-col justify-between">
-                  <span className="text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
+                <div className="p-3.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-900/60 flex flex-col justify-between">
+                  <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
                     Total Komisi Sales
                   </span>
-                  <div className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-1 font-mono">
+                  <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1 font-mono">
                     {formatRupiah(selectedDetail.totalKomisi)}
                   </div>
-                  <p className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 mt-1 font-bold whitespace-nowrap truncate">
+                  <p className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 mt-1 font-semibold whitespace-nowrap truncate">
                     {selectedDetail.inc1Percent}% Net Rev
                     {selectedDetail.totalKomisiTahunan > 0
                       ? ` +${formatRupiah(selectedDetail.totalKomisiTahunan)} (Komisi Tahunan)`
@@ -984,7 +984,7 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
               </div>
 
               {/* Action Toolbar inside Modal */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 dark:bg-slate-900 p-3 border-2 border-slate-200 dark:border-slate-800">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200/80 dark:border-slate-800">
                 {/* Search Box */}
                 <div className="relative flex-1 max-w-sm">
                   <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -993,7 +993,7 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
                     placeholder="Cari nama, ID, paket..."
                     value={modalSearchQuery}
                     onChange={(e) => setModalSearchQuery(e.target.value)}
-                    className="w-full pl-9 pr-3 py-1.5 bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-hidden focus:border-blue-600"
+                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-slate-100 focus:outline-hidden focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                   />
                 </div>
 
@@ -1007,11 +1007,11 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
                       }
                       handleExportMonthCSV(selectedDetail);
                     }}
-                    className="flex items-center gap-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-none border-2 border-emerald-700 transition-colors cursor-pointer uppercase shadow-xs"
+                    className="flex items-center gap-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer shadow-xs"
                     title={isLoggedIn ? "Download CSV Bulan Ini" : "Fitur Terkunci (Khusus Akun Login)"}
                   >
                     <Download className="w-4 h-4" />
-                    <span>Download Data List ({selectedDetail.monthName})</span>
+                    <span>Download CSV ({selectedDetail.monthName})</span>
                     {!isLoggedIn && <Lock className="w-3.5 h-3.5 text-amber-300 ml-0.5 shrink-0" />}
                   </button>
 
@@ -1021,7 +1021,7 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
                         onSelectMonthYear(selectedDetail.monthIndex.toString(), selectedDetail.year.toString());
                         setSelectedDetail(null);
                       }}
-                      className="flex items-center gap-1.5 px-3 py-2 bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 text-white font-extrabold text-xs rounded-none border-2 border-slate-700 transition-colors cursor-pointer uppercase"
+                      className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-semibold text-xs rounded-xl border border-slate-700 transition-colors cursor-pointer"
                       title="Buka di tabel revenue utama"
                     >
                       <span>Buka Tabel Main</span>
@@ -1032,49 +1032,49 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
               </div>
 
               {/* Transactions Table */}
-              <div className="border-2 border-slate-200 dark:border-slate-800 overflow-x-auto">
+              <div className="border border-slate-200/80 dark:border-slate-800 rounded-xl overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="bg-slate-100 dark:bg-slate-900 border-b-2 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-black uppercase text-[11px]">
-                      <th className="p-2.5 text-center">No</th>
-                      <th className="p-2.5">Tgl Pasang</th>
-                      <th className="p-2.5">Pelanggan</th>
-                      <th className="p-2.5">Paket & Periode</th>
-                      <th className="p-2.5 text-center">Status</th>
-                      <th className="p-2.5 text-right">Gross Rev</th>
-                      <th className="p-2.5 text-right">Net Revenue</th>
-                      <th className="p-2.5 text-right">Komisi</th>
+                    <tr className="bg-slate-100/80 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-[11px]">
+                      <th className="p-3 text-center">No</th>
+                      <th className="p-3">Tgl Pasang</th>
+                      <th className="p-3">Pelanggan</th>
+                      <th className="p-3">Paket &amp; Periode</th>
+                      <th className="p-3 text-center">Status</th>
+                      <th className="p-3 text-right">Gross Rev</th>
+                      <th className="p-3 text-right">Net Revenue</th>
+                      <th className="p-3 text-right">Komisi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200 dark:divide-slate-800 font-semibold text-slate-800 dark:text-slate-200">
+                  <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800 font-medium text-slate-800 dark:text-slate-200">
                     {modalFilteredItems.length === 0 ? (
                       <tr>
-                        <td colSpan={8} className="p-8 text-center text-slate-400 font-bold">
+                        <td colSpan={8} className="p-8 text-center text-slate-400 font-semibold">
                           Tidak ada data pelanggan yang cocok dengan pencarian
                         </td>
                       </tr>
                     ) : (
                       modalFilteredItems.map((item, idx) => (
                         <tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                          <td className="p-2.5 text-center font-bold text-slate-400">{idx + 1}</td>
-                          <td className="p-2.5 font-mono text-[11px] whitespace-nowrap">{item.tanggalPasang}</td>
-                          <td className="p-2.5">
-                            <div className="font-extrabold text-slate-900 dark:text-white">{item.namaPelanggan}</div>
+                          <td className="p-3 text-center font-mono text-slate-400">{idx + 1}</td>
+                          <td className="p-3 font-mono text-[11px] whitespace-nowrap">{item.tanggalPasang}</td>
+                          <td className="p-3">
+                            <div className="font-bold text-slate-900 dark:text-white">{item.namaPelanggan}</div>
                             <div className="font-mono text-[10px] text-blue-600 dark:text-blue-400">{item.nomorInternet}</div>
                           </td>
-                          <td className="p-2.5">
-                            <div className="font-extrabold">{item.packageName}</div>
-                            <div className="text-[10px] text-slate-400 uppercase">{item.periode}</div>
+                          <td className="p-3">
+                            <div className="font-semibold">{item.packageName}</div>
+                            <div className="text-[10px] text-slate-400">{item.periode}</div>
                           </td>
-                          <td className="p-2.5 text-center">
+                          <td className="p-3 text-center">
                             <StatusBadge status={item.status} />
                           </td>
-                          <td className="p-2.5 text-right font-mono text-slate-500">{formatRupiah(item.grossContract)}</td>
-                          <td className="p-2.5 text-right font-mono font-bold text-blue-600 dark:text-blue-400">{formatRupiah(item.monthlyNetRevenue)}</td>
-                          <td className="p-2.5 text-right font-mono font-black text-emerald-600 dark:text-emerald-400">
+                          <td className="p-3 text-right font-mono text-slate-500">{formatRupiah(item.grossContract)}</td>
+                          <td className="p-3 text-right font-mono font-bold text-blue-600 dark:text-blue-400">{formatRupiah(item.monthlyNetRevenue)}</td>
+                          <td className="p-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
                             <div>{formatRupiah(item.estimasiKomisi)}</div>
                             {item.status === 'Aktif' && item.periode === 'Tahunan' && (
-                              <div className="text-[9px] text-amber-600 dark:text-amber-400 font-bold whitespace-nowrap">
+                              <div className="text-[9px] text-amber-600 dark:text-amber-400 font-semibold whitespace-nowrap">
                                 +200.000 (Komisi Tahunan)
                               </div>
                             )}
@@ -1085,8 +1085,8 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
                   </tbody>
                   {/* Modal Footer Totals */}
                   <tfoot>
-                    <tr className="bg-slate-100 dark:bg-slate-900 font-black text-slate-900 dark:text-white border-t-2 border-slate-300 dark:border-slate-700">
-                      <td colSpan={5} className="p-3 text-right uppercase">Total Filtered ({modalFilteredItems.length}):</td>
+                    <tr className="bg-slate-100/90 dark:bg-slate-900 font-bold text-slate-900 dark:text-white border-t border-slate-200 dark:border-slate-700">
+                      <td colSpan={5} className="p-3 text-right">Total Filtered ({modalFilteredItems.length}):</td>
                       <td className="p-3 text-right font-mono">
                         {formatRupiah(modalFilteredItems.reduce((sum, i) => sum + i.grossContract, 0))}
                       </td>
@@ -1103,10 +1103,10 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 border-t-2 border-slate-200 dark:border-slate-800 flex justify-end bg-slate-50 dark:bg-slate-900 shrink-0">
+            <div className="p-4 border-t border-slate-200/80 dark:border-slate-800 flex justify-end bg-slate-50/70 dark:bg-slate-900/70 shrink-0">
               <button
                 onClick={() => setSelectedDetail(null)}
-                className="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-none border-2 border-slate-700 cursor-pointer uppercase"
+                className="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs rounded-xl cursor-pointer transition-colors"
               >
                 Tutup
               </button>
@@ -1117,49 +1117,49 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
 
       {/* Guest Lock Feature Notice Modal */}
       {guestLockFeature && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in zoom-in-95 duration-200">
-          <div className="bg-white dark:bg-[#0F172A] border-4 border-amber-500 rounded-none max-w-md w-full shadow-2xl p-5 space-y-4 text-xs font-sans">
-            <div className="flex items-start justify-between pb-3 border-b-2 border-slate-200 dark:border-slate-800">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white dark:bg-[#0F172A] border border-amber-300 dark:border-amber-700/80 rounded-2xl max-w-md w-full shadow-2xl p-5 space-y-4 text-xs font-sans">
+            <div className="flex items-start justify-between pb-3 border-b border-slate-200/80 dark:border-slate-800">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-amber-500 text-slate-950 font-black border-2 border-amber-600">
-                  <Lock className="w-6 h-6 stroke-[2.5]" />
+                <div className="p-2.5 rounded-xl bg-amber-500 text-white font-bold shadow-xs">
+                  <Lock className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-black text-slate-900 dark:text-white text-sm uppercase tracking-tight">
-                    Fitur Terkunci (Mode Tamu)
+                  <h3 className="font-bold text-slate-900 dark:text-white text-sm tracking-tight">
+                    Fitur Terkunci
                   </h3>
-                  <span className="text-[10px] bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 px-1.5 py-0.5 font-extrabold uppercase border border-amber-300 dark:border-amber-800 inline-block mt-0.5">
+                  <span className="text-[10px] rounded-lg bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 px-2 py-0.5 font-semibold border border-amber-200 dark:border-amber-800/60 inline-block mt-1">
                     Khusus Akun Terdaftar
                   </span>
                 </div>
               </div>
               <button
                 onClick={() => setGuestLockFeature(null)}
-                className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer border border-slate-300 dark:border-slate-700"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="space-y-3">
-              <p className="text-slate-700 dark:text-slate-200 font-bold leading-relaxed text-xs">
-                Fitur <strong className="text-blue-600 dark:text-blue-400 underline">{guestLockFeature}</strong> saat ini dikunci untuk pengguna Mode Tamu (Guest).
+              <p className="text-slate-700 dark:text-slate-200 font-medium leading-relaxed text-xs">
+                Fitur <strong className="text-blue-600 dark:text-blue-400">{guestLockFeature}</strong> memerlukan akun terdaftar agar data dapat tersimpan dengan aman.
               </p>
 
-              <div className="p-3 bg-amber-50 dark:bg-amber-950/40 border-2 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200 leading-relaxed font-medium">
+              <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 leading-relaxed font-medium">
                 <strong>Mengapa Perlu Login / Buat Akun?</strong>
                 <ul className="list-disc list-inside mt-1 space-y-0.5 text-[11px]">
                   <li>Akses fitur lengkap (Buat bulan terlewat, Quick Add, Export CSV).</li>
-                  <li>Data otomatis tersimpan aman & ter-sinkronisasi di Cloud.</li>
+                  <li>Data otomatis tersimpan aman &amp; ter-sinkronisasi di Cloud.</li>
                   <li>Akses dari HP atau laptop mana saja tanpa risau data terhapus.</li>
                 </ul>
               </div>
             </div>
 
-            <div className="pt-2 flex flex-col sm:flex-row gap-2 border-t-2 border-slate-200 dark:border-slate-800">
+            <div className="pt-2 flex flex-col sm:flex-row gap-2 border-t border-slate-200/80 dark:border-slate-800">
               <button
                 onClick={() => setGuestLockFeature(null)}
-                className="flex-1 py-2 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-extrabold uppercase text-xs border-2 border-slate-300 dark:border-slate-700 cursor-pointer"
+                className="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs border border-slate-200 dark:border-slate-700 cursor-pointer transition-colors"
               >
                 Batal
               </button>
@@ -1168,7 +1168,7 @@ export const MonthlyReportView: React.FC<MonthlyReportViewProps> = ({
                   setGuestLockFeature(null);
                   if (onOpenAuth) onOpenAuth();
                 }}
-                className="flex-1 py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white font-black uppercase text-xs border-2 border-blue-700 transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-md"
+                className="flex-1 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
               >
                 <UserPlus className="w-4 h-4" />
                 <span>Login / Daftar</span>
