@@ -1,7 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { Sparkles, Clock, Calendar, ArrowRight, CheckCircle2 } from 'lucide-react';
+import {
+  Sparkles,
+  Clock,
+  Calendar,
+  ArrowRight,
+  CheckCircle2,
+  Target,
+  TrendingUp,
+  CircleDollarSign,
+  Gift,
+} from 'lucide-react';
 import { AttendanceRecord } from '../types/attendance';
+import { GlobalStats } from '../types/customer';
 import { TIERS } from '../constants/tier';
 import { formatRupiah } from '../helpers/currency';
 
@@ -9,6 +20,7 @@ interface DashboardWelcomeCardProps {
   userName: string;
   activeAttendance?: AttendanceRecord | null;
   activeTierLevel?: number;
+  stats?: GlobalStats;
   onOpenAbsensi: () => void;
 }
 
@@ -77,6 +89,7 @@ export const DashboardWelcomeCard: React.FC<DashboardWelcomeCardProps> = ({
   userName,
   activeAttendance,
   activeTierLevel = 0,
+  stats,
   onOpenAbsensi,
 }) => {
   const [timeInfo, setTimeInfo] = useState(() => getIndonesiaTimeInfo());
@@ -140,6 +153,61 @@ export const DashboardWelcomeCard: React.FC<DashboardWelcomeCardProps> = ({
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           )}
+        </div>
+      </div>
+
+      {/* 4 Summary Cards (Total SA, Revenue, Insentif 1, Insentif 4) */}
+      <div className="mt-3.5 grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5">
+        {/* Card 1: Total SA Active */}
+        <div className="relative overflow-hidden rounded-xl p-2.5 sm:p-3 bg-gradient-to-r from-red-600 to-rose-700 border border-red-500/40 text-white shadow-xs">
+          <div className="relative z-10">
+            <span className="block text-[10px] sm:text-[11px] font-medium text-white/90 truncate">
+              Total SA Active
+            </span>
+            <div className="text-base sm:text-lg md:text-xl font-extrabold font-mono tracking-tight text-white mt-0.5 truncate">
+              {stats?.totalClosing ?? 0}
+            </div>
+          </div>
+          <Target className="w-9 h-9 sm:w-11 sm:h-11 absolute -bottom-1 -right-1 text-white/20 pointer-events-none" />
+        </div>
+
+        {/* Card 2: Revenue */}
+        <div className="relative overflow-hidden rounded-xl p-2.5 sm:p-3 bg-gradient-to-r from-orange-500 to-amber-600 border border-orange-500/40 text-white shadow-xs">
+          <div className="relative z-10">
+            <span className="block text-[10px] sm:text-[11px] font-medium text-white/90 truncate">
+              Revenue
+            </span>
+            <div className="text-base sm:text-lg md:text-xl font-extrabold font-mono tracking-tight text-white mt-0.5 truncate">
+              {formatRupiah(stats?.totalMonthlyNetRevenue ?? 0)}
+            </div>
+          </div>
+          <TrendingUp className="w-9 h-9 sm:w-11 sm:h-11 absolute -bottom-1 -right-1 text-white/20 pointer-events-none" />
+        </div>
+
+        {/* Card 3: Insentif 1 Sales */}
+        <div className="relative overflow-hidden rounded-xl p-2.5 sm:p-3 bg-gradient-to-r from-emerald-700 to-green-800 border border-emerald-500/40 text-white shadow-xs">
+          <div className="relative z-10">
+            <span className="block text-[10px] sm:text-[11px] font-medium text-white/90 truncate">
+              Insentif 1 Sales
+            </span>
+            <div className="text-base sm:text-lg md:text-xl font-extrabold font-mono tracking-tight text-white mt-0.5 truncate">
+              {formatRupiah(stats?.totalKomisiSales ?? 0)}
+            </div>
+          </div>
+          <CircleDollarSign className="w-9 h-9 sm:w-11 sm:h-11 absolute -bottom-1 -right-1 text-white/20 pointer-events-none" />
+        </div>
+
+        {/* Card 4: Bonus Tahunan (Tahunan 200rb) - Ungu Pastel seperti Menu FAT */}
+        <div className="relative overflow-hidden rounded-xl p-2.5 sm:p-3 bg-[#8A6CE6] border border-[#7859D9] text-white shadow-xs">
+          <div className="relative z-10">
+            <span className="block text-[10px] sm:text-[11px] font-medium text-white/95 truncate" title="Bonus Tahunan (Rp200rb per SA Tahunan)">
+              Bonus Tahunan
+            </span>
+            <div className="text-base sm:text-lg md:text-xl font-extrabold font-mono tracking-tight text-white mt-0.5 truncate">
+              {formatRupiah(stats?.totalKomisiTahunan ?? 0)}
+            </div>
+          </div>
+          <Gift className="w-9 h-9 sm:w-11 sm:h-11 absolute -bottom-1 -right-1 text-white/20 pointer-events-none" />
         </div>
       </div>
 

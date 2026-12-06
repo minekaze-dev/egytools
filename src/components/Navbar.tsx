@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sun, Moon, ChevronDown, Menu, Cloud, LogIn, Pencil, Calendar } from 'lucide-react';
+import { Sun, Moon, ChevronDown, Menu, LogIn, Pencil, Calendar } from 'lucide-react';
 import { EditProfileModal } from './EditProfileModal';
 import { AppTheme } from '../types/customer';
 
@@ -126,53 +126,18 @@ export const Navbar: React.FC<NavbarProps> = ({
             </select>
           </div>
 
-          {/* Storage & Auth Badge/Buttons */}
-          <div className="flex items-center gap-2">
-            {user ? (
-              <div
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-300"
-                title={`Login sebagai: ${user.email} (Klik pensil untuk edit nama)`}
+          {/* Auth Button */}
+          {!user && (
+            <div className="flex items-center gap-2">
+              <button
+                onClick={onOpenAuth}
+                className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm transition-all border border-blue-600 shadow-xs cursor-pointer"
               >
-                <Cloud className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span className="font-semibold text-xs sm:text-sm max-w-[130px] truncate">
-                  {userDisplayName}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setIsEditModalOpen(true)}
-                  className="p-1 hover:bg-emerald-200/70 dark:hover:bg-emerald-900/60 rounded-lg transition-colors cursor-pointer text-emerald-700 dark:text-emerald-300"
-                  title="Edit Nama Pengguna"
-                >
-                  <Pencil className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2">
-                <div
-                  className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/50 text-amber-800 dark:text-amber-300 text-xs font-semibold"
-                  title="Mode Tamu (Local Storage)"
-                >
-                  <Cloud className="w-3.5 h-3.5 text-amber-500" />
-                  <span>{userDisplayName}</span>
-                  <button
-                    type="button"
-                    onClick={() => setIsEditModalOpen(true)}
-                    className="p-1 hover:bg-amber-200/70 dark:hover:bg-amber-900/60 rounded-lg transition-colors cursor-pointer text-amber-700 dark:text-amber-300"
-                    title="Edit Nama Pengguna Tamu"
-                  >
-                    <Pencil className="w-3 h-3" />
-                  </button>
-                </div>
-                <button
-                  onClick={onOpenAuth}
-                  className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm transition-all border border-blue-600 shadow-xs cursor-pointer"
-                >
-                  <LogIn className="w-4 h-4" />
-                  <span>Login / Register</span>
-                </button>
-              </div>
-            )}
-          </div>
+                <LogIn className="w-4 h-4" />
+                <span>Login / Register</span>
+              </button>
+            </div>
+          )}
 
           {/* Theme Selector Popover (Light, Dark) */}
           <div className="relative">

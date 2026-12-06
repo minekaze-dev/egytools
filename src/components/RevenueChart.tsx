@@ -99,7 +99,7 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({ customers }) => {
           </div>
           <div>
             <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
-              Tren Net Revenue &amp; Komisi
+              Grafik Revenue dan Komisi
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Perkembangan Net Revenue &amp; Komisi per Bulan

@@ -142,7 +142,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Navigation Items */}
         <div className="flex-1 overflow-y-auto overflow-x-hidden">
           <nav className={`space-y-2 ${isCollapsed ? 'p-3.5 lg:p-2.5' : 'p-3.5'}`}>
-            {/* Item 1: Dashboard (Grafik & Statistik) - Biru */}
+            {/* Item 1: Dashboard (Grafik & Statistik) - Biru Pastel Lembut */}
             <button
               onClick={() => {
                 onSelectTab('revenue_analytics');
@@ -155,8 +155,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   : 'px-3.5 py-3 justify-between'
               } ${
                 activeTab === 'revenue_analytics' || activeTab === 'revenue'
-                  ? 'bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-600/20 font-semibold'
-                  : 'text-blue-950 dark:text-blue-200 bg-blue-100 dark:bg-blue-950/60 border-blue-300 dark:border-blue-800/80 hover:bg-blue-200 dark:hover:bg-blue-900/60 font-semibold'
+                  ? 'bg-[#3B6CE0] text-white border-[#2E5BCA] ring-2 ring-[#4B7BE5]/40 shadow-md shadow-[#3B6CE0]/25 font-bold'
+                  : 'text-white bg-[#5B87E8] border-[#4A76DB] hover:bg-[#4B7BE5] font-semibold'
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -164,25 +164,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   className={`w-4 h-4 shrink-0 transition-colors ${
                     activeTab === 'revenue_analytics' || activeTab === 'revenue'
                       ? 'text-white'
-                      : 'text-blue-600 dark:text-blue-400'
+                      : 'text-blue-100'
                   }`}
                 />
                 <div className={`truncate ${isCollapsed ? 'lg:hidden' : ''}`}>
                   <div className="text-sm font-bold leading-tight truncate">Dashboard</div>
-                  <div
-                    className={`text-xs mt-0.5 truncate ${
-                      activeTab === 'revenue_analytics' || activeTab === 'revenue'
-                        ? 'text-blue-100'
-                        : 'text-blue-800 dark:text-blue-400/90 font-medium'
-                    }`}
-                  >
+                  <div className="text-xs mt-0.5 truncate text-blue-50/90 font-medium">
                     Grafik &amp; Statistik
                   </div>
                 </div>
               </div>
             </button>
 
-            {/* Item 1b: Absensi (Check In & Jam Kerja) - Merah */}
+            {/* Item 1b: Absensi (Check In & Jam Kerja) - Merah Pastel Lembut (Merah Murni, Bukan Pink) */}
             <button
               onClick={() => {
                 onSelectTab('absensi');
@@ -195,8 +189,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   : 'px-3.5 py-3 justify-between'
               } ${
                 activeTab === 'absensi'
-                  ? 'bg-rose-600 text-white border-rose-600 shadow-sm shadow-rose-600/20 font-semibold'
-                  : 'text-rose-950 dark:text-rose-200 bg-rose-100 dark:bg-rose-950/60 border-rose-300 dark:border-rose-800/80 hover:bg-rose-200 dark:hover:bg-rose-900/60 font-semibold'
+                  ? 'bg-[#C93B31] text-white border-[#B32E25] ring-2 ring-[#DC4E44]/40 shadow-md shadow-[#C93B31]/25 font-bold'
+                  : 'text-white bg-[#DC5349] border-[#CA4238] hover:bg-[#D1463C] font-semibold'
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -205,7 +199,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     className={`w-4 h-4 transition-colors ${
                       activeTab === 'absensi'
                         ? 'text-white'
-                        : 'text-rose-600 dark:text-rose-400'
+                        : 'text-orange-100'
                     }`}
                   />
                   {isCheckedIn && isCollapsed && (
@@ -214,11 +208,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </div>
                 <div className={`truncate ${isCollapsed ? 'lg:hidden' : ''}`}>
                   <div className="text-sm font-bold leading-tight truncate">Absensi</div>
-                  <div
-                    className={`text-xs mt-0.5 truncate ${
-                      activeTab === 'absensi' ? 'text-rose-100' : 'text-rose-800 dark:text-rose-400/90 font-medium'
-                    }`}
-                  >
+                  <div className="text-xs mt-0.5 truncate text-[#FFE8E2] font-medium">
                     Check In &amp; Jam Kerja
                   </div>
                 </div>
@@ -229,7 +219,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     isCollapsed ? 'lg:hidden' : ''
                   } ${
                     activeTab === 'absensi'
-                      ? 'bg-white/20 border-white/30 text-white'
+                      ? 'bg-white/25 border-white/40 text-white'
                       : 'bg-emerald-100 border-emerald-300 text-emerald-800'
                   }`}
                 >
@@ -242,8 +232,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     isCollapsed ? 'lg:hidden' : ''
                   } ${
                     activeTab === 'absensi'
-                      ? 'bg-white/20 border-white/30 text-white'
-                      : 'bg-rose-200 border-rose-300 text-rose-900'
+                      ? 'bg-white/25 border-white/40 text-white'
+                      : 'bg-[#FFF0EC] border-[#F5C6BC] text-[#8F2119]'
                   }`}
                 >
                   Clock
@@ -251,7 +241,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               )}
             </button>
 
-            {/* Item 2: Leads (Calon Pelanggan) - Oren / Orange */}
+            {/* Item 2: Leads (Calon Pelanggan) - Oren Pastel Lembut */}
             {showLeadsMenu && (
               <button
                 onClick={() => {
@@ -265,8 +255,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     : 'px-3.5 py-3 justify-between'
                 } ${
                   activeTab === 'leads'
-                    ? 'bg-orange-600 text-white border-orange-600 shadow-sm shadow-orange-600/20 font-semibold'
-                    : 'text-orange-950 dark:text-orange-200 bg-orange-100 dark:bg-orange-950/60 border-orange-300 dark:border-orange-800/80 hover:bg-orange-200 dark:hover:bg-orange-900/60 font-semibold'
+                    ? 'bg-[#E26E2B] text-white border-[#CE5E1D] ring-2 ring-[#F08446]/40 shadow-md shadow-[#E26E2B]/25 font-bold'
+                    : 'text-white bg-[#F0864B] border-[#E37538] hover:bg-[#E87A3C] font-semibold'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -274,16 +264,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     className={`w-4 h-4 shrink-0 transition-colors ${
                       activeTab === 'leads'
                         ? 'text-white'
-                        : 'text-orange-600 dark:text-orange-400'
+                        : 'text-orange-50'
                     }`}
                   />
                   <div className={`truncate ${isCollapsed ? 'lg:hidden' : ''}`}>
                     <div className="text-sm font-bold leading-tight truncate">Leads</div>
-                    <div
-                      className={`text-xs mt-0.5 truncate ${
-                        activeTab === 'leads' ? 'text-orange-100' : 'text-orange-800 dark:text-orange-400/90 font-medium'
-                      }`}
-                    >
+                    <div className="text-xs mt-0.5 truncate text-orange-50/90 font-medium">
                       Calon Pelanggan
                     </div>
                   </div>
@@ -293,8 +279,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     isCollapsed ? 'lg:hidden' : ''
                   } ${
                     activeTab === 'leads'
-                      ? 'bg-white/20 border-white/30 text-white'
-                      : 'bg-orange-200 border-orange-300 text-orange-950'
+                      ? 'bg-white/25 border-white/40 text-white'
+                      : 'bg-[#FFF3E6] border-[#F7D3B0] text-[#9A3412]'
                   }`}
                 >
                   {leadsCount}
@@ -302,21 +288,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </button>
             )}
 
-            {/* Item 2.5: FAT (Oxylite & Stream) - Ungu / Violet */}
+            {/* Item 2.5: FAT (Oxylite 1 & Oxylite 2) - Ungu Pastel Lembut */}
             <button
               onClick={() => {
                 onSelectTab('fat');
                 if (window.innerWidth < 1024) onToggleOpen();
               }}
-              title="FAT - Oxylite & Stream"
+              title="FAT - Oxylite 1 & Oxylite 2"
               className={`w-full text-left rounded-xl flex items-center transition-all duration-150 group cursor-pointer border ${
                 isCollapsed
                   ? 'px-3.5 py-3 lg:px-0 lg:py-3.5 justify-between lg:justify-center'
                   : 'px-3.5 py-3 justify-between'
               } ${
                 activeTab === 'fat'
-                  ? 'bg-violet-600 text-white border-violet-600 shadow-sm shadow-violet-600/20 font-semibold'
-                  : 'text-violet-950 dark:text-violet-200 bg-violet-100 dark:bg-violet-950/60 border-violet-300 dark:border-violet-800/80 hover:bg-violet-200 dark:hover:bg-violet-900/60 font-semibold'
+                  ? 'bg-[#7351D8] text-white border-[#613FC6] ring-2 ring-[#8869E6]/40 shadow-md shadow-[#7351D8]/25 font-bold'
+                  : 'text-white bg-[#8A6CE6] border-[#7859D9] hover:bg-[#7E5EDE] font-semibold'
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -324,17 +310,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   className={`w-4 h-4 shrink-0 transition-colors ${
                     activeTab === 'fat'
                       ? 'text-white'
-                      : 'text-violet-600 dark:text-violet-400'
+                      : 'text-violet-100'
                   }`}
                 />
                 <div className={`truncate ${isCollapsed ? 'lg:hidden' : ''}`}>
                   <div className="text-sm font-bold leading-tight truncate">FAT</div>
-                  <div
-                    className={`text-xs mt-0.5 truncate ${
-                      activeTab === 'fat' ? 'text-violet-100' : 'text-violet-800 dark:text-violet-400/90 font-medium'
-                    }`}
-                  >
-                    Oxylite &amp; Stream
+                  <div className="text-xs mt-0.5 truncate text-violet-50/90 font-medium">
+                    Oxylite 1 &amp; Oxylite 2
                   </div>
                 </div>
               </div>
@@ -343,15 +325,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   isCollapsed ? 'lg:hidden' : ''
                 } ${
                   activeTab === 'fat'
-                    ? 'bg-white/20 border-white/30 text-white'
-                    : 'bg-violet-200 border-violet-300 text-violet-950'
+                    ? 'bg-white/25 border-white/40 text-white'
+                    : 'bg-[#F3EEFF] border-[#D9C9FA] text-[#4C1D95]'
                 }`}
               >
-                Soon
+                FAT
               </span>
             </button>
 
-            {/* Item 3: Follow Up (Reminder & Kontak CS) - Oren */}
+            {/* Item 3: Follow Up (Reminder & Kontak CS) - Oren Pastel Lembut */}
             {showFollowUpMenu && (
               <button
                 onClick={() => {
@@ -365,8 +347,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     : 'px-3.5 py-3 justify-between'
                 } ${
                   activeTab === 'follow_up'
-                    ? 'bg-orange-600 text-white border-orange-600 shadow-sm shadow-orange-600/20 font-semibold'
-                    : 'text-orange-950 dark:text-orange-200 bg-orange-100 dark:bg-orange-950/60 border-orange-300 dark:border-orange-800/80 hover:bg-orange-200 dark:hover:bg-orange-900/60 font-semibold'
+                    ? 'bg-[#E26E2B] text-white border-[#CE5E1D] ring-2 ring-[#F08446]/40 shadow-md shadow-[#E26E2B]/25 font-bold'
+                    : 'text-white bg-[#F0864B] border-[#E37538] hover:bg-[#E87A3C] font-semibold'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -374,18 +356,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     className={`w-4 h-4 shrink-0 transition-colors ${
                       activeTab === 'follow_up'
                         ? 'text-white'
-                        : 'text-orange-600 dark:text-orange-400'
+                        : 'text-orange-50'
                     }`}
                   />
                   <div className={`truncate ${isCollapsed ? 'lg:hidden' : ''}`}>
                     <div className="text-sm font-bold leading-tight truncate">Follow Up</div>
-                    <div
-                      className={`text-xs mt-0.5 truncate ${
-                        activeTab === 'follow_up'
-                          ? 'text-orange-100'
-                          : 'text-orange-800 dark:text-orange-400/90 font-medium'
-                      }`}
-                    >
+                    <div className="text-xs mt-0.5 truncate text-orange-50/90 font-medium">
                       Reminder &amp; WA CS
                     </div>
                   </div>
@@ -393,7 +369,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </button>
             )}
 
-            {/* Item 4: Revenue (Tabel Revenue) - Hijau / Green */}
+            {/* Item 4: Revenue (Tabel Revenue) - Hijau Pastel Lembut */}
             <button
               onClick={() => {
                 onSelectTab('revenue_table');
@@ -406,8 +382,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   : 'px-3.5 py-3 justify-between'
               } ${
                 activeTab === 'revenue_table'
-                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm shadow-emerald-600/20 font-semibold'
-                  : 'text-emerald-950 dark:text-emerald-200 bg-emerald-100 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-800/80 hover:bg-emerald-200 dark:hover:bg-emerald-900/60 font-semibold'
+                  ? 'bg-[#2E8B64] text-white border-[#227753] ring-2 ring-[#45A47C]/40 shadow-md shadow-[#2E8B64]/25 font-bold'
+                  : 'text-white bg-[#44A37B] border-[#35926B] hover:bg-[#39966F] font-semibold'
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -415,18 +391,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   className={`w-4 h-4 shrink-0 transition-colors ${
                     activeTab === 'revenue_table'
                       ? 'text-white'
-                      : 'text-emerald-600 dark:text-emerald-400'
+                      : 'text-emerald-100'
                   }`}
                 />
                 <div className={`truncate ${isCollapsed ? 'lg:hidden' : ''}`}>
                   <div className="text-sm font-bold leading-tight truncate">Revenue</div>
-                  <div
-                    className={`text-xs mt-0.5 truncate ${
-                      activeTab === 'revenue_table'
-                        ? 'text-emerald-100'
-                        : 'text-emerald-800 dark:text-emerald-400/90 font-medium'
-                    }`}
-                  >
+                  <div className="text-xs mt-0.5 truncate text-emerald-50/90 font-medium">
                     Tabel Revenue
                   </div>
                 </div>
@@ -436,15 +406,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   isCollapsed ? 'lg:hidden' : ''
                 } ${
                   activeTab === 'revenue_table'
-                    ? 'bg-white/20 border-white/30 text-white'
-                    : 'bg-emerald-200 border-emerald-300 text-emerald-950'
+                    ? 'bg-white/25 border-white/40 text-white'
+                    : 'bg-[#E8FBF2] border-[#B6EBD3] text-[#065F46]'
                 }`}
               >
                 {stats.totalClosing}
               </span>
             </button>
 
-            {/* Item 5: Laporan Bulanan (Laporan) - Biru */}
+            {/* Item 5: Laporan Bulanan (Laporan) - Biru Pastel Lembut */}
             <button
               onClick={() => {
                 onSelectTab('reports');
@@ -457,8 +427,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   : 'px-3.5 py-3 justify-between'
               } ${
                 activeTab === 'reports'
-                  ? 'bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-600/20 font-semibold'
-                  : 'text-blue-950 dark:text-blue-200 bg-blue-100 dark:bg-blue-950/60 border-blue-300 dark:border-blue-800/80 hover:bg-blue-200 dark:hover:bg-blue-900/60 font-semibold'
+                  ? 'bg-[#3B6CE0] text-white border-[#2E5BCA] ring-2 ring-[#4B7BE5]/40 shadow-md shadow-[#3B6CE0]/25 font-bold'
+                  : 'text-white bg-[#5B87E8] border-[#4A76DB] hover:bg-[#4B7BE5] font-semibold'
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -466,16 +436,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   className={`w-4 h-4 shrink-0 transition-colors ${
                     activeTab === 'reports'
                       ? 'text-white'
-                      : 'text-blue-600 dark:text-blue-400'
+                      : 'text-blue-100'
                   }`}
                 />
                 <div className={`truncate ${isCollapsed ? 'lg:hidden' : ''}`}>
                   <div className="text-sm font-bold leading-tight truncate">Laporan</div>
-                  <div
-                    className={`text-xs mt-0.5 truncate ${
-                      activeTab === 'reports' ? 'text-blue-100' : 'text-blue-800 dark:text-blue-400/90 font-medium'
-                    }`}
-                  >
+                  <div className="text-xs mt-0.5 truncate text-blue-50/90 font-medium">
                     Rekap Revenue &amp; SA
                   </div>
                 </div>
@@ -485,15 +451,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   isCollapsed ? 'lg:hidden' : ''
                 } ${
                   activeTab === 'reports'
-                    ? 'bg-white/20 border-white/30 text-white'
-                    : 'bg-blue-200 border-blue-300 text-blue-950'
+                    ? 'bg-white/25 border-white/40 text-white'
+                    : 'bg-[#EDF4FF] border-[#C3DAFE] text-[#1E40AF]'
                 }`}
               >
                 Laporan
               </span>
             </button>
 
-            {/* Item 5b: Obrolan - Merah */}
+            {/* Item 5b: Obrolan - Merah Pastel Lembut (Merah Murni, Bukan Pink) */}
             <button
               onClick={() => {
                 onSelectTab('chat');
@@ -502,7 +468,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               title={
                 chatUnreadCount > 0
                   ? `Obrolan (${chatUnreadCount} belum dibaca)`
-                  : `Obrolan - Chat Sama Anggota Lain`
+                  : `Obrolan - Chat Sama Anggota`
               }
               className={`w-full text-left rounded-xl flex items-center transition-all duration-150 group cursor-pointer border ${
                 isCollapsed
@@ -510,8 +476,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   : 'px-3.5 py-3 justify-between'
               } ${
                 activeTab === 'chat'
-                  ? 'bg-rose-600 text-white border-rose-600 shadow-sm shadow-rose-600/20 font-semibold'
-                  : 'text-rose-950 dark:text-rose-200 bg-rose-100 dark:bg-rose-950/60 border-rose-300 dark:border-rose-800/80 hover:bg-rose-200 dark:hover:bg-rose-900/60 font-semibold'
+                  ? 'bg-[#C93B31] text-white border-[#B32E25] ring-2 ring-[#DC4E44]/40 shadow-md shadow-[#C93B31]/25 font-bold'
+                  : 'text-white bg-[#DC5349] border-[#CA4238] hover:bg-[#D1463C] font-semibold'
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -520,11 +486,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     className={`w-4 h-4 transition-colors ${
                       activeTab === 'chat'
                         ? 'text-white'
-                        : 'text-rose-600 dark:text-rose-400'
+                        : 'text-orange-100'
                     }`}
                   />
                   {isCollapsed && chatUnreadCount > 0 && (
-                    <span className="hidden lg:block absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-[#0B132B]" />
+                    <span className="hidden lg:block absolute -top-1 -right-1 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-[#0B132B]" />
                   )}
                   {isCollapsed && chatUnreadCount === 0 && chatOnlineCount > 0 && (
                     <span className="hidden lg:block absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#0B132B]" />
@@ -532,11 +498,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </div>
                 <div className={`truncate ${isCollapsed ? 'lg:hidden' : ''}`}>
                   <div className="text-sm font-bold leading-tight truncate">Obrolan</div>
-                  <div
-                    className={`text-xs mt-0.5 truncate ${
-                      activeTab === 'chat' ? 'text-rose-100' : 'text-rose-800 dark:text-rose-400/90 font-medium'
-                    }`}
-                  >
+                  <div className="text-xs mt-0.5 truncate text-[#FFE8E2] font-medium">
                     Chat Sama Anggota Lain
                   </div>
                 </div>
@@ -547,8 +509,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     isCollapsed ? 'lg:hidden' : ''
                   } ${
                     activeTab === 'chat'
-                      ? 'bg-white/20 border-white/30 text-white'
-                      : 'bg-rose-600 border-rose-600 text-white shadow-xs'
+                      ? 'bg-white/25 border-white/40 text-white'
+                      : 'bg-red-700 border-red-600 text-white shadow-xs'
                   }`}
                 >
                   {chatUnreadCount}
@@ -559,7 +521,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     isCollapsed ? 'lg:hidden' : ''
                   } ${
                     activeTab === 'chat'
-                      ? 'bg-white/20 border-white/30 text-white'
+                      ? 'bg-white/25 border-white/40 text-white'
                       : 'bg-emerald-100 border-emerald-300 text-emerald-800'
                   }`}
                 >
@@ -572,8 +534,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     isCollapsed ? 'lg:hidden' : ''
                   } ${
                     activeTab === 'chat'
-                      ? 'bg-white/20 border-white/30 text-white'
-                      : 'bg-rose-200 border-rose-300 text-rose-950'
+                      ? 'bg-white/25 border-white/40 text-white'
+                      : 'bg-[#FFF0EC] border-[#F5C6BC] text-[#8F2119]'
                   }`}
                 >
                   Tim
@@ -581,7 +543,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               )}
             </button>
 
-            {/* Item 6: Settings (Pengaturan) - Abu-abu / Slate */}
+            {/* Item 6: Settings (Pengaturan) - Abu-abu Pastel Lembut */}
             <button
               onClick={() => {
                 onSelectTab('settings');
@@ -594,8 +556,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   : 'px-3.5 py-3 justify-between'
               } ${
                 activeTab === 'settings'
-                  ? 'bg-slate-700 text-white border-slate-700 shadow-sm shadow-slate-700/20 font-semibold'
-                  : 'text-slate-900 dark:text-slate-200 bg-slate-200 dark:bg-slate-800/60 border-slate-300 dark:border-slate-700 hover:bg-slate-300 dark:hover:bg-slate-800 font-semibold'
+                  ? 'bg-[#4E5F75] text-white border-[#3E4E63] ring-2 ring-[#64768D]/40 shadow-sm shadow-[#4E5F75]/20 font-bold'
+                  : 'text-white bg-[#64768C] border-[#54657B] hover:bg-[#586A80] font-semibold'
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -603,16 +565,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   className={`w-4 h-4 shrink-0 transition-colors ${
                     activeTab === 'settings'
                       ? 'text-white'
-                      : 'text-slate-600 dark:text-slate-400'
+                      : 'text-slate-100'
                   }`}
                 />
                 <div className={`truncate ${isCollapsed ? 'lg:hidden' : ''}`}>
                   <div className="text-sm font-bold leading-tight truncate">Pengaturan</div>
-                  <div
-                    className={`text-xs mt-0.5 truncate ${
-                      activeTab === 'settings' ? 'text-slate-100' : 'text-slate-700 dark:text-slate-400/90 font-medium'
-                    }`}
-                  >
+                  <div className="text-xs mt-0.5 truncate text-slate-100/90 font-medium">
                     Profil &amp; Target SA
                   </div>
                 </div>
@@ -622,8 +580,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   isCollapsed ? 'lg:hidden' : ''
                 } ${
                   activeTab === 'settings'
-                    ? 'bg-white/20 border-white/30 text-white'
-                    : 'bg-slate-300 border-slate-400 text-slate-900'
+                    ? 'bg-white/25 border-white/40 text-white'
+                    : 'bg-[#F1F5F9] border-[#CBD5E1] text-[#334155]'
                 }`}
               >
                 Atur
@@ -644,7 +602,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onLogout();
                 if (window.innerWidth < 1024) onToggleOpen();
               }}
-              className={`w-full py-2.5 rounded-xl text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-950/70 border border-rose-200/80 dark:border-rose-900/70 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+              className={`w-full py-2.5 rounded-xl text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 bg-red-50 hover:bg-red-100 dark:bg-red-950/40 dark:hover:bg-red-950/70 border border-red-200/80 dark:border-red-900/70 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer ${
                 isCollapsed ? 'px-3 lg:px-0' : 'px-3'
               }`}
               title="Keluar / Logout"

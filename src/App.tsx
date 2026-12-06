@@ -24,6 +24,7 @@ import { FollowUpReminderWidget } from './components/FollowUpReminderWidget';
 import { DashboardWelcomeCard } from './components/DashboardWelcomeCard';
 import { AbsensiView } from './components/AbsensiView';
 import { ChatView } from './components/ChatView';
+import { FATView } from './components/FATView';
 
 import { Lead, FollowUpSchedule, LeadSurveyStatus, LeadSource } from './types/crm';
 import { AttendanceRecord } from './types/attendance';
@@ -2384,6 +2385,7 @@ export default function App() {
                         userName={currentUserDisplayName}
                         activeAttendance={activeAttendance}
                         activeTierLevel={getCurrentTier(stats.totalClosing, stats.totalMonthlyNetRevenue).level}
+                        stats={stats}
                         onOpenAbsensi={() => setActiveTab('absensi')}
                       />
 
@@ -2479,24 +2481,10 @@ export default function App() {
                 </div>
               )}
 
-              {/* TAB 2b: FAT (Oxylite & Stream - Soon) VIEW */}
+              {/* TAB 2b: FAT (Oxylite & Stream) VIEW */}
               {activeTab === 'fat' && (
-                <div className="animate-in slide-in-from-bottom-4 duration-500 flex-1 p-6 max-w-7xl mx-auto w-full">
-                  <div className="bg-white dark:bg-slate-900 rounded-3xl p-10 border border-slate-200/80 dark:border-slate-800/80 shadow-lg text-center space-y-6">
-                    <div className="w-20 h-20 mx-auto rounded-3xl bg-violet-100 dark:bg-violet-950/60 flex items-center justify-center border border-violet-200 dark:border-violet-800 shadow-sm">
-                      <Radio className="w-10 h-10 text-violet-600 dark:text-violet-400 animate-pulse" />
-                    </div>
-                    <div>
-                      <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">FAT (Oxylite &amp; Stream)</h2>
-                      <p className="text-slate-600 dark:text-slate-400 mt-2 max-w-md mx-auto text-sm leading-relaxed">
-                        Modul Fiber Access Terminal (FAT), monitoring jaringan Oxylite, dan manajemen streaming sedang dalam tahap pengembangan.
-                      </p>
-                    </div>
-                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 font-bold text-sm">
-                      <span className="w-2 h-2 rounded-full bg-violet-500 animate-ping" />
-                      Segera Hadir (Coming Soon)
-                    </div>
-                  </div>
+                <div className="animate-in slide-in-from-bottom-4 duration-500 flex-1">
+                  <FATView />
                 </div>
               )}
 

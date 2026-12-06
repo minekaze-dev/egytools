@@ -1235,26 +1235,6 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   {/* 7. Aksi */}
                   <td className="px-4 py-3 text-right">
                     <div className="flex items-center justify-end gap-1.5">
-                      {/* Konversi ke Customer / SA Button */}
-                      {!isAktifOrClosing && (
-                        <button
-                          onClick={() => openConvertModal(lead)}
-                          className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] flex items-center gap-1 cursor-pointer transition-all shadow-xs"
-                          title="Konversi Lead ini menjadi Customer (SA)"
-                        >
-                          <Sparkles className="w-3 h-3" />
-                          <span>SA</span>
-                        </button>
-                      )}
-
-                      {/* Schedule Follow Up Button */}
-                      <button
-                        onClick={() => openScheduleModal(lead)}
-                        className="p-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-[10px] flex items-center gap-1 cursor-pointer transition-colors"
-                        title="Jadwalkan Follow Up CS"
-                      >
-                        <Clock className="w-3.5 h-3.5" />
-                      </button>
 
                       {/* Edit Button */}
                       <button

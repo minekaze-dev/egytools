@@ -16,8 +16,8 @@ import {
 import { AppTheme } from '../types/customer';
 import { AuthModal } from './AuthModal';
 
-const STATIC_WALLPAPER_PRIMARY = 'https://i.imgur.com/IJ5fWwh.jpg';
-const STATIC_WALLPAPER_FALLBACK = 'https://imgur.com/IJ5fWwh.jpg';
+const STATIC_WALLPAPER_PRIMARY = 'https://i.imgur.com/56lZEcO.jpg';
+const STATIC_WALLPAPER_FALLBACK = 'https://imgur.com/56lZEcO.jpg';
 
 interface LandingPageProps {
   onEnterApp: () => void;
@@ -72,7 +72,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* Top-Left Brand Logo */}
           <div className="flex items-center gap-2 text-white select-none">
             <Wifi className="w-4 h-4 text-cyan-300 shrink-0" />
-            <span className="font-extrabold text-base sm:text-lg tracking-tight text-white">
+            <span className="font-mono font-extrabold text-[18.75px] border-0 tracking-tight text-white">
               The Achievers
             </span>
           </div>
@@ -124,7 +124,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <Wifi className="w-5 h-5 text-cyan-300" />
             </div>
             <div className="text-left">
-              <div className="text-xs font-bold tracking-tight">Koneksi Fiber</div>
+              <div className="text-xs font-bold tracking-tight">Fiber Optic</div>
               <div className="flex items-end gap-1 mt-1 h-3">
                 <span className="w-1 h-1.5 rounded-xs bg-cyan-400" />
                 <span className="w-1 h-2 rounded-xs bg-cyan-400" />
