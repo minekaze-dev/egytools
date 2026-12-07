@@ -10,17 +10,22 @@ import {
   TrendingUp,
   CircleDollarSign,
   Gift,
+  RefreshCw,
 } from 'lucide-react';
 import { AttendanceRecord } from '../types/attendance';
 import { GlobalStats } from '../types/customer';
 import { TIERS } from '../constants/tier';
 import { formatRupiah } from '../helpers/currency';
+import { PaidCallsAgentSaData } from '../helpers/paidCallsSheetParser';
 
 interface DashboardWelcomeCardProps {
   userName: string;
   activeAttendance?: AttendanceRecord | null;
   activeTierLevel?: number;
   stats?: GlobalStats;
+  paidCallsSaData?: PaidCallsAgentSaData | null;
+  onRefreshSaFromSheet?: () => void;
+  isRefreshingSa?: boolean;
   onOpenAbsensi: () => void;
 }
 
@@ -90,6 +95,9 @@ export const DashboardWelcomeCard: React.FC<DashboardWelcomeCardProps> = ({
   activeAttendance,
   activeTierLevel = 0,
   stats,
+  paidCallsSaData,
+  onRefreshSaFromSheet,
+  isRefreshingSa = false,
   onOpenAbsensi,
 }) => {
   const [timeInfo, setTimeInfo] = useState(() => getIndonesiaTimeInfo());
@@ -100,6 +108,8 @@ export const DashboardWelcomeCard: React.FC<DashboardWelcomeCardProps> = ({
     }, 30000);
     return () => clearInterval(interval);
   }, []);
+
+  const displayedTotalSa = paidCallsSaData ? paidCallsSaData.saActive : (stats?.totalClosing ?? 0);
 
   return (
     <motion.div
@@ -156,16 +166,43 @@ export const DashboardWelcomeCard: React.FC<DashboardWelcomeCardProps> = ({
         </div>
       </div>
 
-      {/* 4 Summary Cards (Total SA, Revenue, Insentif 1, Insentif 4) */}
+      {/* 4 Summary Cards (Total SA, Revenue, Insentif 1, Bonus Tahunan) */}
       <div className="mt-3.5 grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5">
-        {/* Card 1: Total SA Active */}
-        <div className="relative overflow-hidden rounded-xl p-2.5 sm:p-3 bg-gradient-to-r from-red-600 to-rose-700 border border-red-500/40 text-white shadow-xs">
+        {/* Card 1: Total SA Active (Sheet paid & calls - Rifki Maulana) */}
+        <div
+          className="relative overflow-hidden rounded-xl p-2.5 sm:p-3 bg-gradient-to-r from-red-600 to-rose-700 border border-red-500/40 text-white shadow-xs"
+          title={
+            paidCallsSaData
+              ? `Sumber: Tab "${paidCallsSaData.sourceTab}" (${paidCallsSaData.agentName}) • Target ${paidCallsSaData.targetSa} SA (${paidCallsSaData.percentage})`
+              : 'Total SA Active'
+          }
+        >
           <div className="relative z-10">
-            <span className="block text-[10px] sm:text-[11px] font-medium text-white/90 truncate">
-              Total SA Active
-            </span>
-            <div className="text-base sm:text-lg md:text-xl font-extrabold font-mono tracking-tight text-white mt-0.5 truncate">
-              {stats?.totalClosing ?? 0}
+            <div className="flex items-center justify-between gap-1">
+              <span className="block text-[10px] sm:text-[11px] font-medium text-white/90 truncate">
+                Total SA Active
+              </span>
+              {onRefreshSaFromSheet && (
+                <button
+                  type="button"
+                  onClick={onRefreshSaFromSheet}
+                  disabled={isRefreshingSa}
+                  className="p-0.5 rounded hover:bg-white/20 text-white/85 hover:text-white transition-colors cursor-pointer shrink-0"
+                  title="Perbarui Total SA Active dari Sheet (tab paid & calls)"
+                >
+                  <RefreshCw className={`w-3 h-3 ${isRefreshingSa ? 'animate-spin' : ''}`} />
+                </button>
+              )}
+            </div>
+            <div className="flex items-baseline gap-1.5 mt-0.5">
+              <span className="text-base sm:text-lg md:text-xl font-extrabold font-mono tracking-tight text-white truncate">
+                {displayedTotalSa}
+              </span>
+              {paidCallsSaData && (
+                <span className="text-[10px] font-medium text-white/85 truncate">
+                  {paidCallsSaData.agentName}
+                </span>
+              )}
             </div>
           </div>
           <Target className="w-9 h-9 sm:w-11 sm:h-11 absolute -bottom-1 -right-1 text-white/20 pointer-events-none" />

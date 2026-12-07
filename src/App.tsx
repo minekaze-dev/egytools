@@ -33,6 +33,12 @@ import { INITIAL_LEADS, INITIAL_FOLLOW_UPS } from './data/initialCrmData';
 
 import { getPackageById, MASTER_PACKAGES } from './data/packages';
 import { parseTanggalPasang } from './helpers/dateFormatter';
+import {
+  DEFAULT_PAID_CALLS_AGENT,
+  DEFAULT_PAID_CALLS_TAB,
+  fetchPaidCallsAgentSa,
+  PaidCallsAgentSaData,
+} from './helpers/paidCallsSheetParser';
 import { AlertTriangle, BellRing, X, Radio } from 'lucide-react';
 import { supabase, initialUrlHasRecovery, getRecoveryMethodTimestamp } from './lib/supabase';
 
@@ -58,6 +64,56 @@ export default function App() {
     const saved = localStorage.getItem('isp_crm_monthly_target_sa');
     return saved ? parseInt(saved, 10) || 15 : 15;
   });
+
+  // Total SA Active from "The Achiever" sheet (tab "paid & calls" - Rifki Maulana)
+  const [paidCallsSaData, setPaidCallsSaData] = useState<PaidCallsAgentSaData | null>(() => {
+    try {
+      const cached = localStorage.getItem('isp_crm_paid_calls_sa_rifki_v1');
+      if (cached) return JSON.parse(cached);
+    } catch {
+      // ignore
+    }
+    return {
+      agentName: DEFAULT_PAID_CALLS_AGENT,
+      saActive: 7,
+      targetSa: 50,
+      shortSa: 43,
+      percentage: '14%',
+      runRate: 34,
+      hutangSa: -27,
+      reportDate: '07 Desember 2026',
+      sourceTab: DEFAULT_PAID_CALLS_TAB,
+    };
+  });
+  const [isSyncingPaidCallsSa, setIsSyncingPaidCallsSa] = useState(false);
+
+  const handleRefreshPaidCallsSa = useCallback(async () => {
+    setIsSyncingPaidCallsSa(true);
+    try {
+      const customUrl = localStorage.getItem('isp_crm_paid_calls_sheet_url') || undefined;
+      const result = await fetchPaidCallsAgentSa(
+        DEFAULT_PAID_CALLS_AGENT,
+        customUrl,
+        DEFAULT_PAID_CALLS_TAB
+      );
+      if (result) {
+        setPaidCallsSaData(result);
+        try {
+          localStorage.setItem('isp_crm_paid_calls_sa_rifki_v1', JSON.stringify(result));
+        } catch {
+          // ignore
+        }
+      }
+    } catch (err) {
+      console.error('Failed syncing paid & calls SA data:', err);
+    } finally {
+      setIsSyncingPaidCallsSa(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    handleRefreshPaidCallsSa();
+  }, [handleRefreshPaidCallsSa]);
 
   // Date prefill for customer form when creating skipped months
   const [defaultTanggalPasang, setDefaultTanggalPasang] = useState<string>('');
@@ -1713,6 +1769,17 @@ export default function App() {
     return calculateAllCustomerMetrics(filteredCustomers);
   }, [filteredCustomers]);
 
+  // Effective dashboard stats using Rifki Maulana Total SA Active from tab "paid & calls"
+  const dashboardStats = useMemo(() => {
+    if (paidCallsSaData) {
+      return {
+        ...stats,
+        totalClosing: paidCallsSaData.saActive,
+      };
+    }
+    return stats;
+  }, [stats, paidCallsSaData]);
+
   // ----------------------------------------------------
   // CROSS-TABLE REALTIME SYNC ENGINE
   // ----------------------------------------------------
@@ -2384,8 +2451,11 @@ export default function App() {
                       <DashboardWelcomeCard
                         userName={currentUserDisplayName}
                         activeAttendance={activeAttendance}
-                        activeTierLevel={getCurrentTier(stats.totalClosing, stats.totalMonthlyNetRevenue).level}
-                        stats={stats}
+                        activeTierLevel={getCurrentTier(dashboardStats.totalClosing, dashboardStats.totalMonthlyNetRevenue).level}
+                        stats={dashboardStats}
+                        paidCallsSaData={paidCallsSaData}
+                        onRefreshSaFromSheet={handleRefreshPaidCallsSa}
+                        isRefreshingSa={isSyncingPaidCallsSa}
                         onOpenAbsensi={() => setActiveTab('absensi')}
                       />
 
@@ -2394,10 +2464,10 @@ export default function App() {
                           <RevenueChart customers={calculateAllCustomerMetrics(customers).customersWithCalculations} />
                         </div>
                         <div className="lg:col-span-1 flex flex-col gap-3">
-                          <StatsCard stats={stats} targetSa={monthlyTargetSa} />
+                          <StatsCard stats={dashboardStats} targetSa={paidCallsSaData?.targetSa || monthlyTargetSa} />
                           <TargetSaCard
-                            currentActiveSa={stats.totalClosing}
-                            targetSa={monthlyTargetSa}
+                            currentActiveSa={dashboardStats.totalClosing}
+                            targetSa={paidCallsSaData?.targetSa || monthlyTargetSa}
                             onOpenSettings={() => setActiveTab('settings')}
                           />
                         </div>

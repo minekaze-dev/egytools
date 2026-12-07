@@ -176,7 +176,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
             </button>
 
-            {/* Item 1b: Absensi (Check In & Jam Kerja) - Merah Pastel Lembut (Merah Murni, Bukan Pink) */}
+            {/* Item 1b: Absensi (Check In & Jam Kerja) - Merah Cerah seperti Total SA Active */}
             <button
               onClick={() => {
                 onSelectTab('absensi');
@@ -189,8 +189,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   : 'px-3.5 py-3 justify-between'
               } ${
                 activeTab === 'absensi'
-                  ? 'bg-[#C93B31] text-white border-[#B32E25] ring-2 ring-[#DC4E44]/40 shadow-md shadow-[#C93B31]/25 font-bold'
-                  : 'text-white bg-[#DC5349] border-[#CA4238] hover:bg-[#D1463C] font-semibold'
+                  ? 'bg-gradient-to-r from-red-500 to-rose-600 text-white border-red-400 ring-2 ring-red-500/40 shadow-md shadow-red-600/30 font-bold'
+                  : 'text-white bg-gradient-to-r from-red-600 to-rose-700 border-red-500/50 hover:from-red-500 hover:to-rose-600 font-semibold'
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -199,7 +199,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     className={`w-4 h-4 transition-colors ${
                       activeTab === 'absensi'
                         ? 'text-white'
-                        : 'text-orange-100'
+                        : 'text-red-100'
                     }`}
                   />
                   {isCheckedIn && isCollapsed && (
@@ -208,7 +208,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </div>
                 <div className={`truncate ${isCollapsed ? 'lg:hidden' : ''}`}>
                   <div className="text-sm font-bold leading-tight truncate">Absensi</div>
-                  <div className="text-xs mt-0.5 truncate text-[#FFE8E2] font-medium">
+                  <div className="text-xs mt-0.5 truncate text-red-50/90 font-medium">
                     Check In &amp; Jam Kerja
                   </div>
                 </div>
@@ -233,7 +233,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   } ${
                     activeTab === 'absensi'
                       ? 'bg-white/25 border-white/40 text-white'
-                      : 'bg-[#FFF0EC] border-[#F5C6BC] text-[#8F2119]'
+                      : 'bg-red-50 border-red-200 text-red-900'
                   }`}
                 >
                   Clock
@@ -459,7 +459,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </span>
             </button>
 
-            {/* Item 5b: Obrolan - Merah Pastel Lembut (Merah Murni, Bukan Pink) */}
+            {/* Item 5b: Obrolan - Merah Cerah seperti Total SA Active */}
             <button
               onClick={() => {
                 onSelectTab('chat');
@@ -476,8 +476,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   : 'px-3.5 py-3 justify-between'
               } ${
                 activeTab === 'chat'
-                  ? 'bg-[#C93B31] text-white border-[#B32E25] ring-2 ring-[#DC4E44]/40 shadow-md shadow-[#C93B31]/25 font-bold'
-                  : 'text-white bg-[#DC5349] border-[#CA4238] hover:bg-[#D1463C] font-semibold'
+                  ? 'bg-gradient-to-r from-red-500 to-rose-600 text-white border-red-400 ring-2 ring-red-500/40 shadow-md shadow-red-600/30 font-bold'
+                  : 'text-white bg-gradient-to-r from-red-600 to-rose-700 border-red-500/50 hover:from-red-500 hover:to-rose-600 font-semibold'
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -486,7 +486,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     className={`w-4 h-4 transition-colors ${
                       activeTab === 'chat'
                         ? 'text-white'
-                        : 'text-orange-100'
+                        : 'text-red-100'
                     }`}
                   />
                   {isCollapsed && chatUnreadCount > 0 && (
@@ -498,7 +498,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </div>
                 <div className={`truncate ${isCollapsed ? 'lg:hidden' : ''}`}>
                   <div className="text-sm font-bold leading-tight truncate">Obrolan</div>
-                  <div className="text-xs mt-0.5 truncate text-[#FFE8E2] font-medium">
+                  <div className="text-xs mt-0.5 truncate text-red-50/90 font-medium">
                     Chat Sama Anggota Lain
                   </div>
                 </div>
@@ -510,7 +510,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   } ${
                     activeTab === 'chat'
                       ? 'bg-white/25 border-white/40 text-white'
-                      : 'bg-red-700 border-red-600 text-white shadow-xs'
+                      : 'bg-red-800 border-red-700 text-white shadow-xs'
                   }`}
                 >
                   {chatUnreadCount}
@@ -535,7 +535,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   } ${
                     activeTab === 'chat'
                       ? 'bg-white/25 border-white/40 text-white'
-                      : 'bg-[#FFF0EC] border-[#F5C6BC] text-[#8F2119]'
+                      : 'bg-red-50 border-red-200 text-red-900'
                   }`}
                 >
                   Tim
