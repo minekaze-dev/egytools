@@ -668,11 +668,7 @@ export const FATView: React.FC = () => {
                   return (
                     <tr
                       key={item.id}
-                      className={`hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition-colors ${
-                        item.fat === 'JMB-KTB-D14-S04-A04'
-                          ? 'bg-emerald-50/40 dark:bg-emerald-950/20 font-bold'
-                          : ''
-                      }`}
+                      className="hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition-colors"
                     >
                       {/* No */}
                       <td className="px-4 py-2.5 text-slate-400 font-mono text-[11px]">
@@ -681,16 +677,9 @@ export const FATView: React.FC = () => {
 
                       {/* FAT */}
                       <td className="px-4 py-2.5">
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-mono font-bold text-slate-900 dark:text-white tracking-tight">
-                            {item.fat}
-                          </span>
-                          {item.fat === 'JMB-KTB-D14-S04-A04' && (
-                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 font-bold">
-                              Verified
-                            </span>
-                          )}
-                        </div>
+                        <span className="font-mono font-bold text-slate-900 dark:text-white tracking-tight">
+                          {item.fat}
+                        </span>
                       </td>
 
                       {/* Cluster */}

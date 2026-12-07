@@ -76,14 +76,14 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-30 bg-white/90 dark:bg-[#0F172A]/90 backdrop-blur-md border-0 px-4 sm:px-6 py-3 transition-colors">
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+    <header className="sticky top-0 z-30 min-h-16 flex items-center bg-gradient-to-r from-[#1E3A8A] via-[#2563EB] to-[#60A5FA] lg:from-[#2563EB] lg:via-[#3B82F6] lg:to-[#7DD3FC] dark:from-[#0F2557] dark:via-[#1D4ED8] dark:to-[#38BDF8] lg:dark:from-[#1D4ED8] lg:dark:via-[#2563EB] lg:dark:to-[#38BDF8] border-b border-blue-700/20 dark:border-sky-400/20 shadow-xs px-4 sm:px-6 py-2.5 transition-colors">
+      <div className="w-full flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
         {/* Left: Sidebar Toggle */}
         <div className="flex items-center gap-3.5">
           {onToggleSidebar && (
             <button
               onClick={onToggleSidebar}
-              className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors lg:hidden cursor-pointer"
+              className="p-2 rounded-xl border border-white/25 bg-white/15 text-white hover:bg-white/25 transition-colors lg:hidden cursor-pointer"
               title="Buka Sidebar Menu"
             >
               <Menu className="w-5 h-5" />
@@ -94,17 +94,17 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Right: Month, Year, Storage Badge, Auth, Theme */}
         <div className="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end text-xs sm:text-sm">
           {/* Month Selector */}
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-700/80 text-xs font-semibold text-slate-700 dark:text-slate-200">
-            <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white dark:bg-slate-900/85 dark:hover:bg-slate-900 border border-white/70 dark:border-white/15 shadow-xs text-xs font-semibold text-slate-700 dark:text-slate-100 transition-colors">
+            <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-sky-400 shrink-0" />
             <select
               value={selectedMonth}
               onChange={(e) => onChangeMonth(e.target.value)}
               className="bg-transparent focus:outline-hidden cursor-pointer font-semibold"
               title="Filter Bulan Aktif"
             >
-              <option value="ALL">Semua Bulan</option>
+              <option value="ALL" className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">Semua Bulan</option>
               {MONTH_NAMES.map((m, idx) => (
-                <option key={idx} value={idx.toString()}>
+                <option key={idx} value={idx.toString()} className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">
                   {m}
                 </option>
               ))}
@@ -112,17 +112,17 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Year Selector */}
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-700/80 text-xs font-semibold text-slate-700 dark:text-slate-200">
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white dark:bg-slate-900/85 dark:hover:bg-slate-900 border border-white/70 dark:border-white/15 shadow-xs text-xs font-semibold text-slate-700 dark:text-slate-100 transition-colors">
             <select
               value={selectedYear}
               onChange={(e) => onChangeYear(e.target.value)}
               className="bg-transparent focus:outline-hidden cursor-pointer font-semibold"
               title="Filter Tahun Aktif"
             >
-              <option value="ALL">Semua Tahun</option>
-              <option value="2026">2026</option>
-              <option value="2025">2025</option>
-              <option value="2024">2024</option>
+              <option value="ALL" className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">Semua Tahun</option>
+              <option value="2026" className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">2026</option>
+              <option value="2025" className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">2025</option>
+              <option value="2024" className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">2024</option>
             </select>
           </div>
 
@@ -131,7 +131,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="flex items-center gap-2">
               <button
                 onClick={onOpenAuth}
-                className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm transition-all border border-blue-600 shadow-xs cursor-pointer"
+                className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white text-blue-700 hover:bg-blue-50 font-bold text-xs sm:text-sm transition-all border border-white/80 shadow-xs cursor-pointer"
               >
                 <LogIn className="w-4 h-4" />
                 <span>Login / Register</span>
@@ -144,11 +144,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               onClick={() => setIsThemeMenuOpen(!isThemeMenuOpen)}
               title={`Tema Saat Ini: ${darkMode ? 'Mode Gelap' : 'Mode Terang'}. Klik untuk ganti.`}
-              className="h-9 px-3 flex items-center gap-1.5 rounded-xl border transition-all cursor-pointer bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700"
+              className="h-9 px-3 flex items-center gap-1.5 rounded-xl border transition-all cursor-pointer bg-white/90 hover:bg-white dark:bg-slate-900/85 dark:hover:bg-slate-900 text-slate-700 dark:text-slate-100 border-white/70 dark:border-white/15 shadow-xs"
             >
               {darkMode ? (
                 <>
-                  <Moon className="w-4 h-4 text-indigo-400" />
+                  <Moon className="w-4 h-4 text-sky-400" />
                   <span className="hidden sm:inline text-xs font-semibold">Gelap</span>
                 </>
               ) : (
@@ -157,7 +157,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <span className="hidden sm:inline text-xs font-semibold">Terang</span>
                 </>
               )}
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 opacity-80" />
+              <ChevronDown className="w-3.5 h-3.5 text-slate-500 dark:text-slate-300 opacity-80" />
             </button>
 
             {isThemeMenuOpen && (

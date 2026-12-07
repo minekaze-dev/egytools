@@ -11,6 +11,8 @@ import {
   CircleDollarSign,
   Gift,
   RefreshCw,
+  Megaphone,
+  Check,
 } from 'lucide-react';
 import { AttendanceRecord } from '../types/attendance';
 import { GlobalStats } from '../types/customer';
@@ -27,6 +29,9 @@ interface DashboardWelcomeCardProps {
   onRefreshSaFromSheet?: () => void;
   isRefreshingSa?: boolean;
   onOpenAbsensi: () => void;
+  onBroadcastNeedData?: () => void;
+  isSendingNeedData?: boolean;
+  needDataSentSuccess?: boolean;
 }
 
 const getIndonesiaTimeInfo = () => {
@@ -99,6 +104,9 @@ export const DashboardWelcomeCard: React.FC<DashboardWelcomeCardProps> = ({
   onRefreshSaFromSheet,
   isRefreshingSa = false,
   onOpenAbsensi,
+  onBroadcastNeedData,
+  isSendingNeedData = false,
+  needDataSentSuccess = false,
 }) => {
   const [timeInfo, setTimeInfo] = useState(() => getIndonesiaTimeInfo());
 
@@ -136,8 +144,34 @@ export const DashboardWelcomeCard: React.FC<DashboardWelcomeCardProps> = ({
           </p>
         </div>
 
-        {/* Quick Attendance Status / Shortcut */}
+        {/* Quick Actions: Butuh Data + Attendance Status / Shortcut */}
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {onBroadcastNeedData && (
+            <button
+              type="button"
+              onClick={onBroadcastNeedData}
+              disabled={isSendingNeedData}
+              title="Kirim notifikasi ke semua anggota tim bahwa Anda butuh data customer untuk kejar target"
+              className={`px-4 py-2.5 rounded-xl text-xs font-bold shadow-xs flex items-center gap-2 transition-all cursor-pointer disabled:opacity-70 ${
+                needDataSentSuccess
+                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/20'
+                  : 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-orange-500/20'
+              }`}
+            >
+              {needDataSentSuccess ? (
+                <>
+                  <Check className="w-4 h-4 shrink-0" />
+                  <span>Notif Terkirim</span>
+                </>
+              ) : (
+                <>
+                  <Megaphone className={`w-4 h-4 shrink-0 ${isSendingNeedData ? 'animate-bounce' : ''}`} />
+                  <span>{isSendingNeedData ? 'Mengirim...' : 'Butuh Data'}</span>
+                </>
+              )}
+            </button>
+          )}
+
           {activeAttendance ? (
             <button
               type="button"
@@ -173,7 +207,7 @@ export const DashboardWelcomeCard: React.FC<DashboardWelcomeCardProps> = ({
           className="relative overflow-hidden rounded-xl p-2.5 sm:p-3 bg-gradient-to-r from-red-600 to-rose-700 border border-red-500/40 text-white shadow-xs"
           title={
             paidCallsSaData
-              ? `Sumber: Tab "${paidCallsSaData.sourceTab}" (${paidCallsSaData.agentName}) • Target ${paidCallsSaData.targetSa} SA (${paidCallsSaData.percentage})`
+              ? `${paidCallsSaData.agentName} • Target ${paidCallsSaData.targetSa} SA (${paidCallsSaData.percentage})`
               : 'Total SA Active'
           }
         >
@@ -188,7 +222,7 @@ export const DashboardWelcomeCard: React.FC<DashboardWelcomeCardProps> = ({
                   onClick={onRefreshSaFromSheet}
                   disabled={isRefreshingSa}
                   className="p-0.5 rounded hover:bg-white/20 text-white/85 hover:text-white transition-colors cursor-pointer shrink-0"
-                  title="Perbarui Total SA Active dari Sheet (tab paid & calls)"
+                  title="Perbarui Total SA Active"
                 >
                   <RefreshCw className={`w-3 h-3 ${isRefreshingSa ? 'animate-spin' : ''}`} />
                 </button>

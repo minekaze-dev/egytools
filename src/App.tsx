@@ -25,6 +25,7 @@ import { DashboardWelcomeCard } from './components/DashboardWelcomeCard';
 import { AbsensiView } from './components/AbsensiView';
 import { ChatView } from './components/ChatView';
 import { FATView } from './components/FATView';
+import { LeaderboardCard } from './components/LeaderboardCard';
 
 import { Lead, FollowUpSchedule, LeadSurveyStatus, LeadSource } from './types/crm';
 import { AttendanceRecord } from './types/attendance';
@@ -36,10 +37,11 @@ import { parseTanggalPasang } from './helpers/dateFormatter';
 import {
   DEFAULT_PAID_CALLS_AGENT,
   DEFAULT_PAID_CALLS_TAB,
+  fetchAllPaidCallsAgents,
   fetchPaidCallsAgentSa,
   PaidCallsAgentSaData,
 } from './helpers/paidCallsSheetParser';
-import { AlertTriangle, BellRing, X, Radio } from 'lucide-react';
+import { AlertTriangle, BellRing, X, Megaphone, CheckCircle2 } from 'lucide-react';
 import { supabase, initialUrlHasRecovery, getRecoveryMethodTimestamp } from './lib/supabase';
 
 export default function App() {
@@ -68,38 +70,74 @@ export default function App() {
   // Total SA Active from "The Achiever" sheet (tab "paid & calls" - Rifki Maulana)
   const [paidCallsSaData, setPaidCallsSaData] = useState<PaidCallsAgentSaData | null>(() => {
     try {
-      const cached = localStorage.getItem('isp_crm_paid_calls_sa_rifki_v1');
+      const cached = localStorage.getItem('isp_crm_paid_calls_sa_rifki_v2');
       if (cached) return JSON.parse(cached);
     } catch {
       // ignore
     }
     return {
       agentName: DEFAULT_PAID_CALLS_AGENT,
-      saActive: 7,
+      saActive: 8,
       targetSa: 50,
-      shortSa: 43,
-      percentage: '14%',
-      runRate: 34,
-      hutangSa: -27,
+      shortSa: 42,
+      percentage: '16%',
+      runRate: 39,
+      hutangSa: -31,
       reportDate: '07 Desember 2026',
       sourceTab: DEFAULT_PAID_CALLS_TAB,
     };
   });
   const [isSyncingPaidCallsSa, setIsSyncingPaidCallsSa] = useState(false);
+  const [paidCallsAllAgents, setPaidCallsAllAgents] = useState<PaidCallsAgentSaData[]>(() => {
+    try {
+      const cached = localStorage.getItem('isp_crm_paid_calls_all_agents_v2');
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return [
+      { agentName: 'Shalsadilah', saActive: 15, targetSa: 42, shortSa: 27, percentage: '36%', runRate: 42, hutangSa: -27, reportDate: '07 Desember 2026', sourceTab: DEFAULT_PAID_CALLS_TAB },
+      { agentName: 'Nisa Yuanita', saActive: 13, targetSa: 50, shortSa: 37, percentage: '26%', runRate: 50, hutangSa: -37, reportDate: '07 Desember 2026', sourceTab: DEFAULT_PAID_CALLS_TAB },
+      { agentName: 'Muhammad Chandra Andika Rifky', saActive: 12, targetSa: 55, shortSa: 43, percentage: '22%', runRate: 55, hutangSa: -43, reportDate: '07 Desember 2026', sourceTab: DEFAULT_PAID_CALLS_TAB },
+      { agentName: 'Dairi Tumanggor', saActive: 11, targetSa: 50, shortSa: 39, percentage: '22%', runRate: 50, hutangSa: -39, reportDate: '07 Desember 2026', sourceTab: DEFAULT_PAID_CALLS_TAB },
+      { agentName: 'Irina Andriani', saActive: 11, targetSa: 50, shortSa: 39, percentage: '22%', runRate: 50, hutangSa: -39, reportDate: '07 Desember 2026', sourceTab: DEFAULT_PAID_CALLS_TAB },
+      { agentName: 'Defa Delvianthy', saActive: 10, targetSa: 50, shortSa: 40, percentage: '20%', runRate: 48, hutangSa: -38, reportDate: '07 Desember 2026', sourceTab: DEFAULT_PAID_CALLS_TAB },
+      { agentName: 'Agung Dwi Jayanto', saActive: 9, targetSa: 50, shortSa: 41, percentage: '18%', runRate: 44, hutangSa: -35, reportDate: '07 Desember 2026', sourceTab: DEFAULT_PAID_CALLS_TAB },
+      { agentName: 'Domminique Jennifer Regita Wattimena', saActive: 8, targetSa: 50, shortSa: 42, percentage: '16%', runRate: 39, hutangSa: -31, reportDate: '07 Desember 2026', sourceTab: DEFAULT_PAID_CALLS_TAB },
+      { agentName: 'Ikhsan Fajri', saActive: 8, targetSa: 50, shortSa: 42, percentage: '16%', runRate: 39, hutangSa: -31, reportDate: '07 Desember 2026', sourceTab: DEFAULT_PAID_CALLS_TAB },
+      { agentName: 'Rifki Maulana', saActive: 8, targetSa: 50, shortSa: 42, percentage: '16%', runRate: 39, hutangSa: -31, reportDate: '07 Desember 2026', sourceTab: DEFAULT_PAID_CALLS_TAB },
+    ];
+  });
+  const [, setLeaderboardDbSaByUserId] = useState<Record<string, number>>({});
+  const [, setIsSyncingLeaderboard] = useState(false);
 
   const handleRefreshPaidCallsSa = useCallback(async () => {
     setIsSyncingPaidCallsSa(true);
     try {
       const customUrl = localStorage.getItem('isp_crm_paid_calls_sheet_url') || undefined;
-      const result = await fetchPaidCallsAgentSa(
-        DEFAULT_PAID_CALLS_AGENT,
-        customUrl,
-        DEFAULT_PAID_CALLS_TAB
-      );
+      const [result, allAgents] = await Promise.all([
+        fetchPaidCallsAgentSa(
+          DEFAULT_PAID_CALLS_AGENT,
+          customUrl,
+          DEFAULT_PAID_CALLS_TAB
+        ),
+        fetchAllPaidCallsAgents(customUrl, DEFAULT_PAID_CALLS_TAB),
+      ]);
+      if (allAgents.length > 0) {
+        setPaidCallsAllAgents(allAgents);
+        try {
+          localStorage.setItem('isp_crm_paid_calls_all_agents_v2', JSON.stringify(allAgents));
+        } catch {
+          // ignore
+        }
+      }
       if (result) {
         setPaidCallsSaData(result);
         try {
-          localStorage.setItem('isp_crm_paid_calls_sa_rifki_v1', JSON.stringify(result));
+          localStorage.setItem('isp_crm_paid_calls_sa_rifki_v2', JSON.stringify(result));
         } catch {
           // ignore
         }
@@ -259,8 +297,19 @@ export default function App() {
     senderName: string;
     messageId: string;
   } | null>(null);
+  const [incomingNeedDataAlert, setIncomingNeedDataAlert] = useState<{
+    requestId: string;
+    senderId: string;
+    senderName: string;
+    message: string;
+    createdAt: string;
+  } | null>(null);
+  const [isSendingNeedData, setIsSendingNeedData] = useState<boolean>(false);
+  const [needDataSentSuccess, setNeedDataSentSuccess] = useState<boolean>(false);
+  const [needDataToast, setNeedDataToast] = useState<string | null>(null);
   const chatChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const seenPingIdsRef = useRef<Set<string>>(new Set());
+  const seenNeedDataIdsRef = useRef<Set<string>>(new Set());
 
   const playPingTone = useCallback(() => {
     try {
@@ -442,6 +491,33 @@ export default function App() {
           createdAt: r.created_at || new Date().toISOString(),
         }));
         mergeChatMessages(formattedMsgs);
+
+        // Surface latest unread [BUTUH DATA] request from another teammate if not dismissed yet
+        const latestUnreadNeedData = [...formattedMsgs]
+          .reverse()
+          .find(
+            (m) =>
+              m.receiverId === userId &&
+              m.senderId !== userId &&
+              !m.isRead &&
+              !m.isDeleted &&
+              m.message.startsWith('[BUTUH DATA]')
+          );
+        if (latestUnreadNeedData) {
+          const baseId = latestUnreadNeedData.id.includes('__')
+            ? latestUnreadNeedData.id.split('__')[0]
+            : latestUnreadNeedData.id;
+          if (!seenNeedDataIdsRef.current.has(baseId)) {
+            seenNeedDataIdsRef.current.add(baseId);
+            setIncomingNeedDataAlert({
+              requestId: baseId,
+              senderId: latestUnreadNeedData.senderId,
+              senderName: latestUnreadNeedData.senderName,
+              message: latestUnreadNeedData.message.replace(/^\[BUTUH DATA\]\s*/i, ''),
+              createdAt: latestUnreadNeedData.createdAt,
+            });
+          }
+        }
       } else if (msgsErr) {
         if (
           msgsErr.code === '42P01' ||
@@ -456,6 +532,71 @@ export default function App() {
 
     setChatNeedsSqlSetup(missingSchema);
   }, [mergeChatMessages, mergeChatUsers]);
+
+  const handleRefreshLeaderboard = useCallback(async () => {
+    setIsSyncingLeaderboard(true);
+    try {
+      // 1. Fetch all registered users from Supabase profiles table
+      const { data: profilesData, error: profErr } = await supabase
+        .from('profiles')
+        .select('id, full_name, email, last_seen_at, updated_at');
+
+      if (!profErr && Array.isArray(profilesData)) {
+        const formattedUsers: ChatUserProfile[] = profilesData
+          .filter((p: any) => !!p.id)
+          .map((p: any) => ({
+            id: p.id,
+            fullName: p.full_name || p.email?.split('@')[0] || 'User',
+            email: p.email || undefined,
+            lastSeenAt: p.last_seen_at || p.updated_at || undefined,
+          }));
+        mergeChatUsers(formattedUsers);
+      } else if (profErr) {
+        const { data: basicProfiles } = await supabase
+          .from('profiles')
+          .select('id, full_name, updated_at');
+        if (Array.isArray(basicProfiles)) {
+          mergeChatUsers(
+            basicProfiles
+              .filter((p: any) => !!p.id)
+              .map((p: any) => ({
+                id: p.id,
+                fullName: p.full_name || 'User',
+                lastSeenAt: p.updated_at || undefined,
+              }))
+          );
+        }
+      }
+
+      // 2. Fetch active customers per user_id from Supabase customers table
+      const { data: allCustRows, error: custErr } = await supabase
+        .from('customers')
+        .select('user_id, status');
+
+      if (!custErr && Array.isArray(allCustRows)) {
+        const counts: Record<string, number> = {};
+        allCustRows.forEach((row: any) => {
+          if (row.user_id && (row.status === 'Aktif' || !row.status)) {
+            counts[row.user_id] = (counts[row.user_id] || 0) + 1;
+          }
+        });
+        setLeaderboardDbSaByUserId(counts);
+      }
+
+      // 3. Refresh daily SA sheet data for all agents
+      await handleRefreshPaidCallsSa();
+    } catch (err) {
+      console.error('Failed refreshing leaderboard:', err);
+    } finally {
+      setIsSyncingLeaderboard(false);
+    }
+  }, [mergeChatUsers, handleRefreshPaidCallsSa]);
+
+  useEffect(() => {
+    if (user?.id) {
+      handleRefreshLeaderboard();
+    }
+  }, [user?.id, handleRefreshLeaderboard]);
 
   // Supabase Auth Listener & Realtime Data Loader
   useEffect(() => {
@@ -1012,6 +1153,29 @@ export default function App() {
       }
     };
 
+    const triggerIncomingNeedData = (payload: {
+      requestId: string;
+      senderId: string;
+      senderName: string;
+      message: string;
+      createdAt: string;
+    }) => {
+      if (!payload || payload.senderId === user.id) return;
+      const baseId = payload.requestId.includes('__')
+        ? payload.requestId.split('__')[0]
+        : payload.requestId;
+      if (seenNeedDataIdsRef.current.has(baseId)) return;
+      seenNeedDataIdsRef.current.add(baseId);
+      playPingTone();
+      setIncomingNeedDataAlert({
+        requestId: baseId,
+        senderId: payload.senderId,
+        senderName: payload.senderName || 'Rekan Tim',
+        message: payload.message.replace(/^\[BUTUH DATA\]\s*/i, ''),
+        createdAt: payload.createdAt || new Date().toISOString(),
+      });
+    };
+
     const channel = supabase.channel('the-achievers-team-chat', {
       config: {
         presence: {
@@ -1068,6 +1232,20 @@ export default function App() {
           };
           mergeChatMessages([mapped]);
           triggerIncomingPing(mapped);
+          if (
+            mapped.receiverId === user.id &&
+            mapped.senderId !== user.id &&
+            !mapped.isRead &&
+            mapped.message.startsWith('[BUTUH DATA]')
+          ) {
+            triggerIncomingNeedData({
+              requestId: mapped.id,
+              senderId: mapped.senderId,
+              senderName: mapped.senderName,
+              message: mapped.message,
+              createdAt: mapped.createdAt,
+            });
+          }
         }
       )
       .on(
@@ -1121,6 +1299,33 @@ export default function App() {
         if (!msg || (msg.senderId !== user.id && msg.receiverId !== user.id)) return;
         mergeChatMessages([msg]);
         triggerIncomingPing(msg);
+        if (
+          msg.receiverId === user.id &&
+          msg.senderId !== user.id &&
+          !msg.isRead &&
+          msg.message.startsWith('[BUTUH DATA]')
+        ) {
+          triggerIncomingNeedData({
+            requestId: msg.id,
+            senderId: msg.senderId,
+            senderName: msg.senderName,
+            message: msg.message,
+            createdAt: msg.createdAt,
+          });
+        }
+      })
+      .on('broadcast', { event: 'team:need_data' }, ({ payload }) => {
+        const data = payload as
+          | {
+              requestId: string;
+              senderId: string;
+              senderName: string;
+              message: string;
+              createdAt: string;
+            }
+          | undefined;
+        if (!data) return;
+        triggerIncomingNeedData(data);
       })
       .on('broadcast', { event: 'chat:update' }, ({ payload }) => {
         const updated = payload as ChatMessage | undefined;
@@ -1240,6 +1445,141 @@ export default function App() {
     },
     [user, currentUserDisplayName, mergeChatMessages]
   );
+
+  // Broadcast "Butuh Data" notification to all other team members (realtime + persistent chat inbox)
+  const handleBroadcastNeedData = useCallback(async () => {
+    if (!user) {
+      setIsAuthModalOpen(true);
+      return;
+    }
+    if (isSendingNeedData) return;
+
+    setIsSendingNeedData(true);
+    try {
+      const nowIso = new Date().toISOString();
+      const requestId = `NEED-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const bodyText = `Halo guys, butuh data nih, ada yang punya SO?`;
+      const fullMessage = `[BUTUH DATA] ${bodyText}`;
+
+      // 1. Broadcast realtime event immediately to all online teammates
+      try {
+        await chatChannelRef.current?.send({
+          type: 'broadcast',
+          event: 'team:need_data',
+          payload: {
+            requestId,
+            senderId: user.id,
+            senderName: currentUserDisplayName,
+            message: bodyText,
+            createdAt: nowIso,
+          },
+        });
+      } catch {}
+
+      // 2. Collect all other registered team members (Supabase profiles + cached chatUsers)
+      const peerMap = new Map<string, ChatUserProfile>();
+      chatUsers.forEach((u) => {
+        if (u.id && u.id !== user.id) peerMap.set(u.id, u);
+      });
+
+      try {
+        const { data: profilesData, error: profErr } = await supabase
+          .from('profiles')
+          .select('id, full_name, email, last_seen_at, updated_at');
+        if (!profErr && Array.isArray(profilesData)) {
+          const fetchedUsers: ChatUserProfile[] = profilesData
+            .filter((p: any) => !!p.id)
+            .map((p: any) => ({
+              id: p.id,
+              fullName: p.full_name || p.email?.split('@')[0] || 'User',
+              email: p.email || undefined,
+              lastSeenAt: p.last_seen_at || p.updated_at || undefined,
+            }));
+          mergeChatUsers(fetchedUsers);
+          fetchedUsers.forEach((u) => {
+            if (u.id !== user.id) peerMap.set(u.id, u);
+          });
+        }
+      } catch {}
+
+      const peers = Array.from(peerMap.values());
+
+      // 3. Persist & deliver notification to each teammate's inbox so offline teammates also receive it
+      if (peers.length > 0) {
+        const newMessages: ChatMessage[] = peers.map((peer) => ({
+          id: `${requestId}__${peer.id}`,
+          senderId: user.id,
+          senderName: currentUserDisplayName,
+          receiverId: peer.id,
+          message: fullMessage,
+          messageType: 'text',
+          mediaUrls: [],
+          isEdited: false,
+          editedAt: null,
+          isDeleted: false,
+          deletedAt: null,
+          isRead: false,
+          readAt: null,
+          createdAt: nowIso,
+        }));
+
+        mergeChatMessages(newMessages);
+
+        await Promise.all(
+          newMessages.map(async (msg) => {
+            try {
+              await chatChannelRef.current?.send({
+                type: 'broadcast',
+                event: 'chat:message',
+                payload: msg,
+              });
+            } catch {}
+
+            try {
+              const { error } = await supabase.from('chat_messages').insert({
+                id: msg.id,
+                sender_id: msg.senderId,
+                sender_name: msg.senderName,
+                receiver_id: msg.receiverId,
+                message: msg.message,
+                message_type: 'text',
+                media_urls: [],
+                is_edited: false,
+                is_deleted: false,
+                is_read: false,
+                created_at: msg.createdAt,
+              });
+              if (error && error.message?.includes('column')) {
+                await supabase.from('chat_messages').insert({
+                  id: msg.id,
+                  sender_id: msg.senderId,
+                  sender_name: msg.senderName,
+                  receiver_id: msg.receiverId,
+                  message: msg.message,
+                  message_type: 'text',
+                  is_read: false,
+                  created_at: msg.createdAt,
+                });
+              }
+            } catch {}
+          })
+        );
+      }
+
+      setNeedDataSentSuccess(true);
+      setNeedDataToast(
+        peers.length > 0
+          ? `Notifikasi "Butuh Data" berhasil dikirim ke ${peers.length} anggota tim lainnya.`
+          : 'Notifikasi "Butuh Data" telah disiarkan ke seluruh anggota tim.'
+      );
+      window.setTimeout(() => setNeedDataSentSuccess(false), 3500);
+      window.setTimeout(() => setNeedDataToast(null), 5000);
+    } catch (err) {
+      console.error('Failed broadcasting Butuh Data notification:', err);
+    } finally {
+      setIsSendingNeedData(false);
+    }
+  }, [user, isSendingNeedData, currentUserDisplayName, chatUsers, mergeChatUsers, mergeChatMessages]);
 
   // Edit own chat message within 10 minutes
   const handleEditChatMessage = useCallback(
@@ -2457,10 +2797,21 @@ export default function App() {
                         onRefreshSaFromSheet={handleRefreshPaidCallsSa}
                         isRefreshingSa={isSyncingPaidCallsSa}
                         onOpenAbsensi={() => setActiveTab('absensi')}
+                        onBroadcastNeedData={handleBroadcastNeedData}
+                        isSendingNeedData={isSendingNeedData}
+                        needDataSentSuccess={needDataSentSuccess}
                       />
 
                       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
-                        <div className="lg:col-span-2">
+                        <div className="lg:col-span-1">
+                          <LeaderboardCard
+                            sheetAgents={paidCallsAllAgents}
+                            highlightAgentName={DEFAULT_PAID_CALLS_AGENT}
+                            onRefresh={handleRefreshPaidCallsSa}
+                            isRefreshing={isSyncingPaidCallsSa}
+                          />
+                        </div>
+                        <div className="lg:col-span-1">
                           <RevenueChart customers={calculateAllCustomerMetrics(customers).customersWithCalculations} />
                         </div>
                         <div className="lg:col-span-1 flex flex-col gap-3">
@@ -2691,6 +3042,75 @@ export default function App() {
         isOpen={isSqlModalOpen}
         onClose={() => setIsSqlModalOpen(false)}
       />
+
+      {/* Incoming "Butuh Data" Team Notification Banner */}
+      {incomingNeedDataAlert && (
+        <div
+          className={`fixed ${
+            incomingPingAlert ? 'top-48' : 'top-20'
+          } right-4 z-50 max-w-sm w-full bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl p-4 shadow-2xl border border-amber-300/70 animate-in slide-in-from-top-3 duration-200`}
+        >
+          <div className="flex items-start justify-between gap-2.5">
+            <div className="flex items-start gap-2.5">
+              <div className="p-2 rounded-xl bg-white/20 shrink-0 animate-pulse">
+                <Megaphone className="w-4 h-4 text-white" />
+              </div>
+              <div>
+                <div className="text-xs font-extrabold tracking-wider uppercase">
+                  Butuh Data &bull; {incomingNeedDataAlert.senderName}
+                </div>
+                <p className="text-[11px] text-amber-50 mt-1 leading-relaxed">
+                  {incomingNeedDataAlert.message}
+                </p>
+                <div className="flex items-center gap-2 mt-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedChatPeerId(incomingNeedDataAlert.senderId);
+                      setActiveTab('chat');
+                      setIncomingNeedDataAlert(null);
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-white text-orange-700 font-bold text-[11px] hover:bg-amber-50 transition-colors cursor-pointer"
+                  >
+                    Bantu Kirim Data
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIncomingNeedDataAlert(null)}
+                    className="px-2.5 py-1.5 rounded-lg bg-orange-800/60 hover:bg-orange-900/80 text-white font-semibold text-[11px] transition-colors cursor-pointer"
+                  >
+                    Tutup
+                  </button>
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIncomingNeedDataAlert(null)}
+              className="p-1 rounded-lg hover:bg-white/20 text-white/85 hover:text-white cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Sender Confirmation Toast for "Butuh Data" Broadcast */}
+      {needDataToast && (
+        <div className="fixed bottom-5 right-4 z-50 max-w-sm w-full bg-emerald-600 text-white rounded-2xl px-4 py-3 shadow-2xl border border-emerald-400/70 flex items-center justify-between gap-3 animate-in slide-in-from-bottom-3 duration-200">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <CheckCircle2 className="w-4 h-4 text-emerald-100 shrink-0" />
+            <p className="text-xs font-semibold leading-snug">{needDataToast}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setNeedDataToast(null)}
+            className="p-1 rounded-lg hover:bg-white/20 text-white/85 hover:text-white cursor-pointer shrink-0"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       {/* Incoming BBM-style PING! Banner */}
       {incomingPingAlert && (

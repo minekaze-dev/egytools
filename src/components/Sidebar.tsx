@@ -99,18 +99,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Top Header / Branding */}
         <div>
           <div
-            className={`h-16 flex items-center border-b border-slate-200/70 dark:border-slate-800/70 ${
+            className={`h-16 flex items-center bg-gradient-to-r from-[#1E3A8A] to-[#2563EB] dark:from-[#0F2557] dark:to-[#1D4ED8] border-b border-blue-700/20 dark:border-sky-400/20 ${
               isCollapsed ? 'px-5 lg:px-0 justify-between lg:justify-center' : 'px-5 justify-between'
             }`}
           >
             <div className={`flex items-center gap-2 select-none ${isCollapsed ? 'lg:hidden' : ''}`}>
-              <span className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white uppercase leading-none">
+              <span className="text-lg font-extrabold tracking-tight text-white uppercase leading-none">
                 THE{' '}
-                <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 dark:from-indigo-400 dark:via-violet-400 dark:to-cyan-400 bg-clip-text text-transparent font-extrabold">
+                <span className="text-sky-200 font-extrabold">
                   ACHIEVERS
                 </span>
               </span>
-              <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold tracking-wider bg-blue-50 dark:bg-indigo-950/60 text-blue-600 dark:text-indigo-300 border border-blue-200/70 dark:border-indigo-700/50">
+              <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold tracking-wider bg-white/15 text-sky-100 border border-white/25">
                 v1.0
               </span>
             </div>
@@ -119,7 +119,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={handleToggleCollapse}
-              className="hidden lg:inline-flex p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 border border-slate-200/80 dark:border-slate-700/80 cursor-pointer transition-colors"
+              className="hidden lg:inline-flex p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 cursor-pointer transition-colors"
               title={isCollapsed ? 'Perluas Sidebar' : 'Ciutkan Sidebar'}
             >
               {isCollapsed ? (
@@ -132,7 +132,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {/* Mobile close button */}
             <button
               onClick={onToggleOpen}
-              className="lg:hidden p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700 cursor-pointer"
+              className="lg:hidden p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -176,7 +176,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
             </button>
 
-            {/* Item 1b: Absensi (Check In & Jam Kerja) - Merah Cerah seperti Total SA Active */}
+            {/* Item 1b: Absensi (Check In & Jam Kerja) - Kuning Cerah */}
             <button
               onClick={() => {
                 onSelectTab('absensi');
@@ -189,8 +189,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   : 'px-3.5 py-3 justify-between'
               } ${
                 activeTab === 'absensi'
-                  ? 'bg-gradient-to-r from-red-500 to-rose-600 text-white border-red-400 ring-2 ring-red-500/40 shadow-md shadow-red-600/30 font-bold'
-                  : 'text-white bg-gradient-to-r from-red-600 to-rose-700 border-red-500/50 hover:from-red-500 hover:to-rose-600 font-semibold'
+                  ? 'bg-gradient-to-r from-yellow-400 to-amber-400 text-amber-950 border-yellow-500 ring-2 ring-yellow-400/50 shadow-md shadow-yellow-500/30 font-bold'
+                  : 'text-amber-950 bg-gradient-to-r from-yellow-300 to-yellow-400 border-yellow-400 hover:from-yellow-400 hover:to-amber-400 font-semibold'
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -198,8 +198,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <Timer
                     className={`w-4 h-4 transition-colors ${
                       activeTab === 'absensi'
-                        ? 'text-white'
-                        : 'text-red-100'
+                        ? 'text-amber-950'
+                        : 'text-amber-900'
                     }`}
                   />
                   {isCheckedIn && isCollapsed && (
@@ -208,7 +208,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </div>
                 <div className={`truncate ${isCollapsed ? 'lg:hidden' : ''}`}>
                   <div className="text-sm font-bold leading-tight truncate">Absensi</div>
-                  <div className="text-xs mt-0.5 truncate text-red-50/90 font-medium">
+                  <div className="text-xs mt-0.5 truncate text-amber-900/90 font-medium">
                     Check In &amp; Jam Kerja
                   </div>
                 </div>
@@ -219,7 +219,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     isCollapsed ? 'lg:hidden' : ''
                   } ${
                     activeTab === 'absensi'
-                      ? 'bg-white/25 border-white/40 text-white'
+                      ? 'bg-amber-950/15 border-amber-950/25 text-amber-950'
                       : 'bg-emerald-100 border-emerald-300 text-emerald-800'
                   }`}
                 >
@@ -232,8 +232,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     isCollapsed ? 'lg:hidden' : ''
                   } ${
                     activeTab === 'absensi'
-                      ? 'bg-white/25 border-white/40 text-white'
-                      : 'bg-red-50 border-red-200 text-red-900'
+                      ? 'bg-amber-950/15 border-amber-950/25 text-amber-950'
+                      : 'bg-yellow-50 border-yellow-500/40 text-amber-950'
                   }`}
                 >
                   Clock

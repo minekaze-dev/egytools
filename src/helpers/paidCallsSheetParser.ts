@@ -12,7 +12,7 @@ export interface PaidCallsAgentSaData {
 
 export const DEFAULT_PAID_CALLS_AGENT = 'Rifki Maulana';
 export const DEFAULT_PAID_CALLS_TAB = 'paid & calls';
-export const ATTACHED_PAID_CALLS_CSV_PATH = '/assets/aistudio/The_Achiever_faa76c98';
+export const ATTACHED_PAID_CALLS_CSV_PATH = '/assets/aistudio/The_Achiever_4c9dc785';
 
 const parseCSVLine = (rowText: string): string[] => {
   const result: string[] = [];
@@ -185,3 +185,98 @@ export const fetchPaidCallsAgentSa = async (
   const csvText = await res.text();
   return parsePaidCallsSheetForAgent(csvText, agentName);
 };
+
+/**
+ * Parses ALL individual agent SA records from the "paid & calls" sheet.
+ */
+export const parseAllPaidCallsAgents = (csvText: string): PaidCallsAgentSaData[] => {
+  const lines = csvText.split(/\r?\n/);
+  const rows = lines.map((line) => parseCSVLine(line));
+  const results: PaidCallsAgentSaData[] = [];
+
+  let detectedDate = '';
+  for (const cols of rows) {
+    for (const cell of cols) {
+      const perfMatch = cell.match(/per\s+(\d{1,2}\s+[A-Za-z]+\s+\d{4})/i);
+      if (perfMatch && perfMatch[1]) {
+        detectedDate = perfMatch[1].trim();
+        break;
+      }
+      const tglMatch = cell.match(/TANGGAL\s+(\d{1,2}\s+[A-Za-z]+\s+\d{4})/i);
+      if (tglMatch && tglMatch[1] && !detectedDate) {
+        detectedDate = tglMatch[1].trim();
+      }
+    }
+  }
+
+  for (let i = 0; i < rows.length; i++) {
+    const cols = rows[i];
+    const col0 = (cols[0] || '').toUpperCase().trim();
+    const col1 = (cols[1] || '').toUpperCase().trim();
+    const col2 = (cols[2] || '').toUpperCase().trim();
+
+    if (col0 === 'NAMA' && col1 === 'SA' && col2 === 'TARGET') {
+      for (let j = i + 1; j < rows.length; j++) {
+        const r = rows[j];
+        const rowName = (r[0] || '').trim();
+        if (!rowName) break;
+        const norm = normalizeName(rowName);
+        if (norm === 'the achiever' || norm === 'jumlah' || norm === 'total') break;
+
+        const saActive = parseSafeInt(r[1], 0);
+        const targetSa = parseSafeInt(r[2], 50);
+        const shortSa = parseSafeInt(r[3], Math.max(0, targetSa - saActive));
+        const percentage =
+          (r[4] || '').trim() ||
+          `${targetSa > 0 ? Math.round((saActive / targetSa) * 100) : 0}%`;
+        const runRate = parseSafeInt(r[5], 0);
+        const hutangSa = parseSafeInt(r[6], 0);
+
+        results.push({
+          agentName: rowName,
+          saActive,
+          targetSa,
+          shortSa,
+          percentage,
+          runRate,
+          hutangSa,
+          reportDate: detectedDate,
+          sourceTab: DEFAULT_PAID_CALLS_TAB,
+        });
+      }
+      break;
+    }
+  }
+
+  return results;
+};
+
+export const fetchAllPaidCallsAgents = async (
+  customSheetUrl?: string,
+  tabName: string = DEFAULT_PAID_CALLS_TAB
+): Promise<PaidCallsAgentSaData[]> => {
+  if (customSheetUrl && customSheetUrl.trim()) {
+    const match = customSheetUrl.match(/\/d\/([a-zA-Z0-9-_]+)/);
+    if (match && match[1]) {
+      try {
+        const gvizUrl = `https://docs.google.com/spreadsheets/d/${match[1]}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(
+          tabName
+        )}`;
+        const res = await fetch(gvizUrl, { cache: 'no-store' });
+        if (res.ok) {
+          const csv = await res.text();
+          const parsed = parseAllPaidCallsAgents(csv);
+          if (parsed.length > 0) return parsed;
+        }
+      } catch {
+        // Fallback below
+      }
+    }
+  }
+
+  const res = await fetch(ATTACHED_PAID_CALLS_CSV_PATH, { cache: 'no-store' });
+  if (!res.ok) return [];
+  const csvText = await res.text();
+  return parseAllPaidCallsAgents(csvText);
+};
+

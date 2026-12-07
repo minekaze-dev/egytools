@@ -90,27 +90,27 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({ customers }) => {
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800/80 shadow-xs h-full flex flex-col justify-between"
+      className="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800/80 shadow-xs h-full flex flex-col justify-between"
     >
       <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-slate-800">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200/80 dark:border-blue-800/70">
-            <TrendingUp className="w-5 h-5" />
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200/80 dark:border-blue-800/70 shrink-0">
+            <TrendingUp className="w-4 h-4" />
           </div>
-          <div>
-            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
+          <div className="min-w-0">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
               Grafik Revenue dan Komisi
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
               Perkembangan Net Revenue &amp; Komisi per Bulan
             </p>
           </div>
         </div>
       </div>
 
-      <div className="h-[280px] sm:h-[325px] w-full pt-3">
+      <div className="h-[230px] sm:h-[260px] w-full pt-3">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={monthlyData} margin={{ top: 10, right: 10, left: 15, bottom: 0 }}>
+          <AreaChart data={monthlyData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="colorNet" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#10B981" stopOpacity={0.3} />
@@ -123,12 +123,15 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({ customers }) => {
             </defs>
             <XAxis
               dataKey="monthName"
-              tick={{ fontSize: 12, fontWeight: 600 }}
+              tick={{ fontSize: 10, fontWeight: 600 }}
               stroke="#94A3B8"
               tickLine={false}
+              interval="preserveStartEnd"
+              tickFormatter={(val: string) => val.split(' ')[0]}
             />
             <YAxis
-              tick={{ fontSize: 11, fontWeight: 600 }}
+              width={52}
+              tick={{ fontSize: 10, fontWeight: 600 }}
               stroke="#94A3B8"
               tickLine={false}
               tickFormatter={(v) => `Rp${(v / 1000000).toFixed(1)}M`}
